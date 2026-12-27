@@ -1,0 +1,27 @@
+// Generado por tools/archivos.py
+self.ARCHIVOS = [
+"./",
+"manifest.webmanifest",
+"css/estilo.css",
+"css/fuentes.css",
+"img/icono-192.png",
+"img/icono-512.png",
+"js/analisis.js",
+"js/app.js",
+"js/batalla.js",
+"js/cartas.js",
+"js/datos.js",
+"js/diagramas.js",
+"js/dibujo.js",
+"js/estado.js",
+"js/glosario.js",
+"js/hechos.js",
+"js/mapa.js",
+"js/motor.js",
+"js/ordenes.js",
+"js/planes.js",
+"js/plano.js",
+"js/tablero.js",
+"js/turno.js",
+"js/valor.js"
+];
