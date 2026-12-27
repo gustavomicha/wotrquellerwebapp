@@ -6,6 +6,7 @@ self.ARCHIVOS = [
 "css/fuentes.css",
 "img/icono-192.png",
 "img/icono-512.png",
+"img/tablero.webp",
 "js/analisis.js",
 "js/app.js",
 "js/batalla.js",

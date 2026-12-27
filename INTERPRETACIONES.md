@@ -40,4 +40,4 @@ Esta lista es solo lo que decidí yo. Si algo no te cierra, decime el número.
 18. **Tus cartas.** La app no conoce tu mazo. Cuando juegues una, elegí «Carta de Evento» y hacé los cambios tocando el mapa.
 19. **Tus cartas sobre la mesa que bloquean a la Sombra.** La app no sabe que están. Si una orden no se puede cumplir por eso,
     resolvelo en la mesa y corregí el mapa.
-20. **Fronteras.** Las copié mirando el tablero. Si un movimiento que la app permite no se puede hacer en el tuyo, avisame.
+20. **Fronteras.** Las 232 que usa la app coinciden con las líneas de la imagen del tablero (se comprueba al generar el mapa).

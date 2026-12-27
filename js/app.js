@@ -237,7 +237,7 @@
   };
 
   // --- Dibujar ---
-  const VB = (() => { const p = Object.values(W.POS), q = (i) => p.map((z) => z[i]); return [Math.min(...q(0)) - 104, Math.min(...q(1)) - 104, Math.max(...q(0)) + 104, Math.max(...q(1)) + 104]; })(), AN = VB[2] - VB[0], AL = VB[3] - VB[1]; let vista = null, focoAnt = '';
+  const AN = W.TABLERO.an, AL = W.TABLERO.al, VB = [0, 0, AN, AL]; let vista = null, focoAnt = '';
   function marcas(p) { // qué se resalta en el mapa
     if (U.m) { const r = U.m.regs(); return { opciones: r, aros: U.m.aro ? [U.m.aro] : [], mias: true }; }
     if (U.ver) return { aros: [U.ver], mias: true };
@@ -249,7 +249,7 @@
   function dibujar() {
     const app = $('app');
     if (!S) { portada(); return modal(); }
-    if (!$('mapa')) { app.innerHTML = `<main class="mesa"><header class="banda" id="banda"></header><div class="tira" id="tira"></div><div class="plano" id="plano"><svg class="mapa" id="mapa" role="img" aria-label="Mapa">${DIB.fijo()}<g id="vivo" class="vivo"></g></svg><div class="lupas"><button data-a="zoom" data-v="1.4" aria-label="Acercar">+</button><button data-a="zoom" data-v=".714" aria-label="Alejar">−</button><button data-a="todo" aria-label="Ver todo">⤢</button></div></div><section class="panel" id="panel"></section></main>`; gestos(); vista = null; focoAnt = ''; }
+    if (!$('mapa')) { app.innerHTML = `<main class="mesa"><header class="banda" id="banda"></header><div class="tira" id="tira"></div><div class="plano" id="plano"><img class="tab" id="tab" src="${W.TABLERO.img}" alt="" draggable="false" style="width:${AN}px;height:${AL}px"><svg class="mapa" id="mapa" role="img" aria-label="Mapa">${DIB.fijo()}<g id="vivo" class="vivo"></g></svg><div class="lupas"><button data-a="zoom" data-v="1.4" aria-label="Acercar">+</button><button data-a="zoom" data-v=".714" aria-label="Alejar">−</button><button data-a="todo" aria-label="Ver todo">⤢</button></div></div><section class="panel" id="panel"></section></main>`; gestos(); vista = null; focoAnt = ''; }
     const p = W.pendiente(S); U.comRegs = null; U.p = p;
     const mod = U.m, pan = U.ver ? verRegion(U.ver) : mod ? panel('lib', mod.cap, e(mod.t), `<p class="paso">${e(mod.p)}</p>${mod.extra ? mod.extra() : ''}`, `${mod.pie ? mod.pie() : ''}${b('volver', 'Cancelar', { c: 'ch' })}`) : PAN[p.tipo](p);
     $('banda').innerHTML = `<h1>Turno ${S.turno || 1} · Estrategia ${W.nombreEstrategia(S) === 'Militar' ? 'Militar' : 'de Corrupción'}</h1><button class="bt" data-a="deshacer" ${hist.length ? '' : 'disabled'}>Deshacer</button><button class="bt" data-a="abrir" data-v="registro">Registro</button><button class="bt" data-a="abrir" data-v="reglas">Reglas</button><button class="bt" data-a="abrir" data-v="menu">Menú</button>`;
@@ -277,12 +277,14 @@
   // --- Mover y ampliar el mapa ---
   const caja = () => { const r = $('plano').getBoundingClientRect(); return [r.width || 1, r.height || 1, r]; };
   function poner() {
-    const [w, h] = caja(), k0 = Math.min(w / AN, h / AL); vista.k = Math.max(k0 * 0.95, Math.min(3, vista.k));
-    const vw = w / vista.k, vh = h / vista.k, li = (c, v, a, z) => (v >= z - a ? (a + z) / 2 : Math.max(a + v / 2 - 40, Math.min(z - v / 2 + 40, c)));
+    const [w, h] = caja(), k0 = Math.min(w / AN, h / AL); vista.k = Math.max(k0, Math.min(3, vista.k));
+    const vw = w / vista.k, vh = h / vista.k, li = (c, v, a, z) => (v >= z - a ? (a + z) / 2 : Math.max(a + v / 2, Math.min(z - v / 2, c)));
     vista.x = li(vista.x, vw, VB[0], VB[2]); vista.y = li(vista.y, vh, VB[1], VB[3]);
     $('mapa').setAttribute('viewBox', `${vista.x - vw / 2} ${vista.y - vh / 2} ${vw} ${vh}`);
+    $('tab').style.transform = `translate(${w / 2 - vista.x * vista.k}px, ${h / 2 - vista.y * vista.k}px) scale(${vista.k})`;
+    $('mapa').style.setProperty('--e', Math.max(1, Math.min(1.35, 0.72 / vista.k)).toFixed(2)); // de lejos, fichas más grandes
   }
-  const verTodo = () => { vista = { x: 800, y: 630, k: 0 }; poner(); };
+  const verTodo = () => { vista = { x: AN / 2, y: AL / 2, k: 0 }; poner(); };
   function enfocar(rs) {
     const p = rs.map((r) => W.POS[r]), x0 = Math.min(...p.map((q) => q[0])), x1 = Math.max(...p.map((q) => q[0])), y0 = Math.min(...p.map((q) => q[1])), y1 = Math.max(...p.map((q) => q[1])), [w, h] = caja();
     vista = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, k: Math.min(1.25, w / (x1 - x0 + 420), h / (y1 - y0 + 360)) }; poner();
@@ -299,7 +301,7 @@
     el.addEventListener('pointerup', fin); el.addEventListener('pointercancel', fin);
     el.addEventListener('wheel', (ev) => { ev.preventDefault(); lupa(ev.deltaY < 0 ? 1.15 : 0.87, ev.clientX, ev.clientY); }, { passive: false });
   }
-  function lupa(f, cx, cy) { const [w, h, r] = caja(), dx = (cx === undefined ? 0 : cx - r.left - w / 2), dy = (cy === undefined ? 0 : cy - r.top - h / 2), k = vista.k; vista.k = Math.max(Math.min(w / AN, h / AL) * 0.95, Math.min(3, k * f)); vista.x += dx / k - dx / vista.k; vista.y += dy / k - dy / vista.k; poner(); }
+  function lupa(f, cx, cy) { const [w, h, r] = caja(), dx = (cx === undefined ? 0 : cx - r.left - w / 2), dy = (cy === undefined ? 0 : cy - r.top - h / 2), k = vista.k; vista.k = Math.max(Math.min(w / AN, h / AL), Math.min(3, k * f)); vista.x += dx / k - dx / vista.k; vista.y += dy / k - dy / vista.k; poner(); }
   function tocar(r) {
     if (U.m) { if (U.m.regs().includes(r)) return U.m.tap(r); const no = U.m.no && U.m.no(r); return avisar(no ? (no.endsWith('.') ? no : no + '.') : `${N(r)} no se puede elegir ahora.`); }
     if (!U.ver && U.comRegs && U.comRegs.includes(r)) { if (U.p.tipo === 'batalla') return hacer(() => W.confirmarBatalla(S, U.p, { respuesta: 'retirada', region: r })); if (U.p.tipo === 'pide' && S.pide.tipo === 'bajas') U.f.r = r; else U.f.lugar = r; return dibujar(); }

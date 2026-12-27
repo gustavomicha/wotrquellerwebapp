@@ -1,4 +1,4 @@
-// Dibujos propios en SVG: mapa, fichas y caras de los dados.
+// Lo que se dibuja sobre el tablero (fichas, marcas y flechas) y las caras de los dados.
 (function (W) {
   const D = (W.DIB = {}), POS = W.POS;
   const COL = (D.COL = { gondor: '#8fb0cf', rohan: '#a3c388', norte: '#a5cdd6', elfos: '#bcd9ae', enanos: '#c3a27f', sauron: '#c98f82', isengard: '#e3cf83', sureste: '#e2ae72' });
@@ -19,25 +19,11 @@
   D.cara = (c) => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${G[c]}</svg>`;
   D.emblema = `<svg viewBox="0 0 24 24" fill="#e9c46a" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="none" stroke="#e9c46a" stroke-width="1"/><g transform="translate(2.4 2.4) scale(.8)">${G.O}</g></svg>`;
 
-  // --- Mapa fijo ---
-  const partir = (n) => { // nombre en una o dos líneas
-    if (n.length < 12 || !n.includes(' ')) return [n];
-    const p = n.split(' '); let m = null;
-    for (let i = 1; i < p.length; i++) { const a = p.slice(0, i).join(' '), b = p.slice(i).join(' '), l = Math.max(a.length, b.length); if (!m || l < m[0]) m = [l, a, b]; }
-    return [m[1], m[2]];
-  };
-  const simbolo = (r, S) => { // Asentamiento: forma por tipo, color por quién lo controla
-    const A = W.asentamiento(r), F = W.FORTIFICACION[r]; if (!A && !F) return '';
-    const [x, y] = POS[r], m = S.mapa[r], s = S.sitio[r], t0 = s ? s.t : m && (m.PL || m.S), n = t0 ? (W.regs(t0) && W.elis(t0) ? 33 : W.nU(t0) ? 21 : 0) : 0;
-    const c = !A ? '#6d5a37' : W.controla(S, r) === 'S' ? '#8a1c14' : '#1b4f80', X = t0 ? x - (n || 20) - 15 : x, Y = y + 5;
-    const t = A && A.tipo;
-    const f = t === 'baluarte' ? 'M-11 9V-9h5v4h3.500v-4h5v4H6v-4h5V9z' : t === 'ciudad' ? 'M-10 9V-2L0-10 10-2V9z' : F ? 'M-9 7L0-9 9 7z' : null;
-    return f ? `<path d="${f}" transform="translate(${X} ${Y})" fill="${c}" stroke="#fff" stroke-width="1.8"/>` : `<circle cx="${X}" cy="${Y}" r="6" fill="${c}" stroke="#fff" stroke-width="1.8"/>`;
-  };
-  D.fijo = () => {
-    const c = Object.keys(W.CELDAS).map((r) => `<path class="celda" data-r="${r}" d="${W.CELDAS[r]}" fill="${COL[W.region(r).nac] || '#ece0bd'}"/>`).join('');
-    const F = W.FRONTERAS, pte = W.PUENTES.map(([a, b]) => `<path class="pte" d="M${POS[a]}L${POS[b]}"/>`).join('');
-    return `${pte}<g id="celdas">${c}</g><g class="vivo"><path class="cp" d="${F.paso.join('')}"/><path class="co" d="${F.costa.join('')}"/><path class="cc" d="${F.cierre.join('')}"/>${Object.keys(POS).map((r) => { const l = partir(W.region(r).n), [x, y] = POS[r]; return `<text class="rn">${l.map((t, i) => `<tspan x="${x}" y="${y - 14 - (l.length - 1 - i) * 15}">${t}</tspan>`).join('')}</text>`; }).join('')}</g>`;
+  // --- Mapa: la imagen del tablero va aparte; acá, los contornos que se tocan y los cambios de dueño ---
+  D.fijo = () => `<g id="celdas">${Object.keys(W.CELDAS).map((r) => `<path class="celda" data-r="${r}" d="${W.CELDAS[r]}"/>`).join('')}</g>`;
+  const bandera = (r, S) => { // solo si lo tiene quien no lo tenía al empezar
+    const A = W.asentamiento(r), q = W.BANDERA[r]; if (!A || !q || W.controla(S, r) === A.bando) return '';
+    return `<g transform="translate(${q[0]} ${q[1]})"><circle r="17" fill="${A.bando === 'PL' ? '#a31d14' : '#1b5f96'}" stroke="#fff" stroke-width="3"/><g transform="translate(-12 -12)" fill="#fff">${A.bando === 'PL' ? G.O : G.W}</g></g>`;
   };
 
   // --- Fichas ---
@@ -56,20 +42,22 @@
     for (const s of filas) { const w = 10 + s.length * 8.5; p.push(`<rect x="${x - w / 2}" y="${Y}" width="${w}" height="18" rx="4" fill="${b === 'S' ? '#3a1512' : '#0c2f50'}"/><text class="li" x="${x}" y="${Y + 14}">${s}</text>`); Y += 19; }
     return [p.join(''), Y - y];
   }
-  // Todo lo que cambia: símbolos, fichas, Comunidad, marcas y flechas.
+  // Todo lo que cambia: dueños, fichas, Comunidad, marcas y flechas.
   D.vivo = (S, { aros = [], flechas = [], opciones = [], mias = false } = {}) => {
     const o = [];
     for (const r of opciones) o.push(`<path class="aro op" d="${W.CELDAS[r]}"/>`);
     for (const r of aros) o.push(`<path class="aro ${mias ? '' : 'som'}" d="${W.CELDAS[r]}"/>`);
-    for (const r of Object.keys(POS)) o.push(simbolo(r, S));
+    for (const r of Object.keys(POS)) o.push(bandera(r, S));
     o.push('<g class="fic">');
     for (const r of Object.keys(POS)) {
       const m = S.mapa[r] || {}, s = S.sitio[r], l = []; if (s) l.push([s.t, s.b, true]); for (const b of ['PL', 'S']) if (m[b]) l.push([m[b], b, false]);
-      const [x, y] = POS[r], conU = l.length > 1; let Y = y - 8;
-      if (!conU) for (const [t, b, e] of l) o.push(ficha(t, b, x, Y, e)[0]); else l.forEach(([t, b, e], i) => { const [h, alto] = ficha(t, b, x, Y, e); o.push(h); Y += alto + 2; void i; });
+      if (!l.length) continue; const [x, y] = POS[r]; let Y = -8;
+      o.push(`<g transform="translate(${x} ${y})"><g class="esc">`);
+      for (const [t, b, e] of l) { const [h, alto] = ficha(t, b, 0, Y, e); o.push(h); Y += alto + 2; }
+      o.push('</g></g>');
     }
     o.push('</g>');
-    if (!W.enMordor(S)) { const [x, y] = POS[S.com.lugar]; o.push(`<g transform="translate(${x + 32} ${y - 34})"><circle r="13" fill="${S.com.oculta ? '#fff7dc' : '#ffd9c9'}" stroke="#c8981f" stroke-width="5"/><text y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#2a211b">${S.com.avance}</text></g>`); }
+    if (!W.enMordor(S)) { const [x, y] = POS[S.com.lugar]; o.push(`<g transform="translate(${x + 30} ${y - 30})"><g class="esc"><circle r="13" fill="${S.com.oculta ? '#fff7dc' : '#ffd9c9'}" stroke="#c8981f" stroke-width="5"/><text y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#2a211b">${S.com.avance}</text></g></g>`); }
     for (const [a, b] of flechas) if (a !== b) {
       const A = POS[a], B = POS[b], d = Math.hypot(B[0] - A[0], B[1] - A[1]), u = [(B[0] - A[0]) / d, (B[1] - A[1]) / d], p = [A[0] + u[0] * 26, A[1] + u[1] * 26], q = [B[0] - u[0] * 30, B[1] - u[1] * 30];
       o.push(`<path class="fle ${mias ? 'mia' : ''}" d="M${p}L${q}" opacity=".8"/><path d="M${B[0] - u[0] * 12} ${B[1] - u[1] * 12}L${q[0] - u[1] * 17} ${q[1] + u[0] * 17}L${q[0] + u[1] * 17} ${q[1] - u[0] * 17}z" fill="${mias ? '#1767ac' : '#c4231a'}"/>`);

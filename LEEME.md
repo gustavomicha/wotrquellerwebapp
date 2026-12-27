@@ -9,7 +9,9 @@ Sombra y vos solo cargás lo que pasa en la mesa. Es otra app que la v1 (`C:\dev
 - **Si agregás o sacás archivos:** `python tools/archivos.py`, para que funcione sin conexión.
 - **Criterios míos:** [INTERPRETACIONES.md](INTERPRETACIONES.md). **Plan:** [PLAN.md](PLAN.md).
 
-El mapa, los dados y el ícono son dibujos propios. No incluye imágenes del juego ni textos de sus cartas.
+El mapa es la imagen del tablero del mod de Tabletop Simulator que eligió el usuario (`img/tablero.webp`), con el contorno real de cada
+región (`js/plano.js`). Se regenera con `python tools/tablero.py <imagen>`, que también compara las fronteras con `js/mapa.js`.
+Los dados, las fichas y el ícono son dibujos propios. **La imagen tiene derechos de autor: decidir qué hacer con ella antes de publicar.**
 
 | Archivo | Qué tiene |
 |---|---|

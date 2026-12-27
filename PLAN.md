@@ -56,5 +56,6 @@ Quedan como datos de la mesa: bSigue (¿seguís atacando?), bCartaPL (¿jugaste 
 Cambios locales sin commit: regiones que puede moverse un Compañero al separarse (`W.NIVEL`, `W.alcanceSeparar`). Copiarlos a la v2.
 
 ## Estado (2026-12-27)
-Etapas 1 a 7 hechas y servidas en la red local; sin publicar. Cambio respecto del plan: el mapa, los dados y el ícono son
-dibujos propios y las cartas se muestran por nombre con instrucciones mías; no se usa la imagen del mod ni los escaneos.
+Etapas 1 a 7 hechas y servidas en la red local; sin publicar. El mapa usa la imagen del tablero del mod
+(pedido del usuario; antes era un esquema propio y no le gustó). Dados, fichas e ícono son dibujos propios y las cartas se
+muestran por nombre con instrucciones mías.
