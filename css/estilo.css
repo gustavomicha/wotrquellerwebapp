@@ -42,6 +42,7 @@ img { display: block; -webkit-user-drag: none; }
 .tab { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; pointer-events: none; user-select: none; }
 .celda { fill: transparent; stroke: none; cursor: pointer; } .celda.opc { fill: #ffffff38; }
 .no .celda:not(.opc) { fill: #1c130a8c; }
+.pista { fill: transparent; stroke: none; cursor: pointer; } .pista.sel { stroke: #ffe08a; stroke-width: 6; }
 .vivo { pointer-events: none; } .esc { transform: scale(var(--e, 1)); }
 .fic text { font: 600 21px var(--c); fill: #fff; text-anchor: middle; } .fic .li { font: 600 16px var(--c); }
 .aro { fill: none; stroke: var(--oro2); stroke-width: 7; stroke-linejoin: round; animation: late 1.3s ease-in-out infinite alternate; } .aro.som { stroke: #c4231a; } .aro.op { stroke: #fff; stroke-width: 5; }

@@ -124,8 +124,8 @@
     caza: () => {
       const C = S.com, M = W.enMordor(S), puerta = ['morannon', 'minasmorgul'].includes(C.lugar);
       return panel('lib', `Turno ${S.turno} · Fase de la Comunidad`, M ? 'La Comunidad está en Mordor' : C.oculta ? '¿Declarás la Comunidad?' : 'La Comunidad está Descubierta',
-        P([M ? `Está en el paso ${C.mordor} de 5 de la Marca de Mordor.` : `Está en ${N(C.lugar)}, con ${C.avance} de Avance.`, !M && C.oculta ? (C.avance ? 'Si la declarás, movés la figura hasta esa cantidad de regiones. En una Ciudad o Baluarte tuyo curás 1 de Corrupción y activás esa Nación.' : 'Todavía no avanzó.') : '', 'Cambiá el Guía si querés. Después la Sombra aparta dados para la Búsqueda y tira.'])
-        + `<div class="caras">${Object.keys(W.COMPANEROS).map((p) => cara(p, C.companeros.includes(p) ? '' : 'no')).join('')}</div><div class="acc">${!M && C.oculta ? b('declarar', 'Declarar la Comunidad') : ''}${!M && puerta ? b('mordor', 'Entrar en Mordor', { off: C.avance > 0 }) : ''}</div>`, b('tirar', 'Que tire la Sombra', { c: 'p gr' }));
+        P([M ? `Está en el paso ${C.mordor} de 5 de la Marca de Mordor.` : `Está en ${N(C.lugar)}, con ${C.avance} de Avance.`, !M && C.oculta ? (C.avance ? 'Si la declarás, movés la figura hasta esa cantidad de regiones. En una Ciudad o Baluarte tuyo curás 1 de Corrupción y activás esa Nación.' : 'Todavía no avanzó.') : '', 'La Sombra aparta dados para la Búsqueda y tira.'])
+        + `<div class="caras">${Object.keys(W.COMPANEROS).map((p) => cara(p, C.companeros.includes(p) ? '' : 'no')).join('')}</div><p class="paso">Guía: <b>${NOM_G(W.guia(S))}</b>. ${W.puedenGuiar(S).length > 1 ? b('verGuia', 'Cambiar', { c: 'ch' }) : ''}</p><div class="acc">${!M && C.oculta ? b('declarar', 'Declarar la Comunidad') : ''}${!M && puerta ? b('mordor', 'Entrar en Mordor', { off: C.avance > 0 }) : ''}</div>`, b('tirar', 'Que tire la Sombra', { c: 'p gr' }));
     },
     jugador: () => {
       const d = S.pl.dados, sinCargar = !d && S.pl.salteo !== S.turno, vale = (t) => dadoPara(t) !== -1, C = S.com;
@@ -229,6 +229,27 @@
     return panel('', 'Región', e(R.n), h.join(''), (U.edita ? b('noEdita', 'Listo', { c: 'a gr' }) : b('edita', 'Modificar', { c: 'ch' })) + b('cerrarVer', 'Volver', { c: 'gr' }));
   }
 
+  // --- Marcadores: se usan en la ventana y al tocarlos en el tablero ---
+  const NOM_G = (p) => (p === 'gollum' ? 'Gollum' : PJ(p));
+  const cartaPJ = (p) => `<div class="conCarta"><button data-a="lupa" data-v="img/personajes/${p}_t.webp" aria-label="Ver la carta de ${NOM_G(p)}"><img class="carta" src="img/personajes/${p}_t.webp" alt="${NOM_G(p)}"></button></div>`;
+  const elegirGuia = () => { const l = W.puedenGuiar(S), g = W.guia(S); return l.length > 1 ? `<div class="fichas">${l.map((p) => ficha('guia', p, p === g, `Nivel ${W.PERSONAJES[p].nivel}`)).join('')}</div>` : ''; };
+  const BL = {
+    com: () => { const C = S.com, M = W.enMordor(S); return `${campo('Corrupción', cuenta('mk', 'corrupcion', C.corrupcion, 0, 12))}${M ? campo('Marca de Mordor', cuenta('mk', 'mordor', C.mordor, 0, 5)) : campo('Avance', cuenta('mk', 'avance', C.avance, 0, 12))}${campo('Está', b('oculta', C.oculta ? 'Oculta' : 'Descubierta', { c: 'ch' }))}${M ? '' : campo(`Figura en ${e(N(C.lugar))}`, b('lugarCom', 'Cambiar', { c: 'ch' }))}`; },
+    grupo: () => `<div class="caras">${Object.keys(W.COMPANEROS).map((p) => `<button data-a="mkComp" data-v="${p}" ${W.donde(S, p) ? 'disabled' : ''} aria-label="${PJ(p)}" aria-pressed="${S.com.companeros.includes(p)}">${cara(p, S.com.companeros.includes(p) ? '' : 'no')}</button>`).join('')}</div>`,
+    an: () => campo('Tuyos', cuenta('mk', 'anPl', S.anillos.pl, 0, 3)) + campo('De la Sombra', cuenta('mk', 'anS', S.anillos.s, 0, 3)),
+    pv: () => campo('La Sombra', cuenta('mk', 'pvS', W.pv(S, 'S'), 0, 20)) + campo('Pueblos Libres', cuenta('mk', 'pvPL', W.pv(S, 'PL'), 0, 20)),
+    pol: () => [...W.LIBRES, ...W.OSCURAS].map((n) => `<div class="campo"><span class="esc1"><img src="img/naciones/${n}.webp" alt=""><span>${NN(n)}<br><button class="term" data-a="activa" data-v="${n}">${S.nac[n].activa ? 'Activa' : 'Pasiva'}</button></span></span><span class="cuenta"><button data-a="paso" data-v="${n}|1" ${S.nac[n].paso >= 3 ? 'disabled' : ''} aria-label="retroceder">−</button><b style="min-width:6.2rem;font-size:1.05rem">${S.nac[n].paso ? `a ${pl(S.nac[n].paso, 'paso', 'pasos')}` : 'En Guerra'}</b><button data-a="paso" data-v="${n}|-1" ${S.nac[n].paso <= 0 ? 'disabled' : ''} aria-label="avanzar">+</button></span></div>`).join(''),
+  };
+  const pvDe = (bd) => { const l = W.conquistas(S, bd), a = (S.ajustePV && S.ajustePV[bd]) || 0; return `<p>${bd === 'S' ? 'La Sombra' : 'Vos'}: ${l.length ? l.map((k) => `${e(N(k))} (${W.ASENTAMIENTOS[k].pv})`).join(', ') : 'nada conquistado'}${a ? `, y ${a > 0 ? '+' : '−'}${Math.abs(a)} a mano` : ''}.</p>`; };
+  const PISTA = {
+    com: () => ['Marcador de la Comunidad', BL.com()], mordor: () => ['La Marca de Mordor', W.enMordor(S) ? BL.com() : '<p class="paso">La Comunidad todavía no entró en Mordor.</p>'],
+    pv: () => ['Puntos de Victoria', `${BL.pv()}<h3>De dónde salen</h3>${pvDe('S')}${pvDe('PL')}<p class="gris">La app los suma sola al conquistar. Si el control de un Asentamiento está mal, conviene tocar esa región y «Modificar».</p>`],
+    anL: () => ['Anillos Élficos', BL.an()], anS: () => ['Anillos Élficos', BL.an()], pol: () => ['Marcador Político', BL.pol()],
+    guia: () => { const g = W.guia(S), l = W.puedenGuiar(S); return [`Guía: ${NOM_G(g)}`, `<div>${cartaPJ(g)}<p>${g === 'gollum' ? 'No quedan Compañeros en la Comunidad: guía Gollum.' : `Guía siempre el Compañero de mayor Nivel. ${l.length > 1 ? 'Hay empate, así que elegís vos. Se cambia en la fase de la Comunidad:' : 'Ahora es el único de ese Nivel.'}`}</p></div>${elegirGuia()}`]; },
+    grupo: () => ['Compañeros en la Comunidad', `<p class="gris">Tocá una cara solo si hay que sacarla o devolverla a mano. Para separarlos, usá tu acción.</p>${BL.grupo()}`],
+  };
+  const verPista = (k) => { const [t, h] = PISTA[k](); return panel('lib', 'En el tablero', e(t), h, b('cerrarVer', 'Listo', { c: 'a gr' })); };
+
   // --- Ventanas ---
   const vent = (t, h) => `<div class="vent"><header><span>${t}</span><button class="bt" data-a="cerrar">Cerrar</button></header><div class="cuerpo">${h}</div></div>`;
   const regla = (k) => { const g = W.GLOSARIO[k], v = (q) => { const t = typeof q === 'function' ? q(S) : q; return t ? `<p>${e(t)}</p>` : ''; }; return `<div class="regla">${(g.d || []).map(v).join('')}${g.ol ? `<ol>${g.ol.map((q) => `<li>${e(q)}</li>`).join('')}</ol>` : ''}${(g.d2 || []).map(v).join('')}</div>`; };
@@ -240,13 +261,9 @@
     reglas: () => vent('Reglas de Queller', `<div class="lista">${Object.keys(W.GLOSARIO).map((k) => b('regla', e(W.GLOSARIO[k].t), { v: k, c: 'ch' })).join('')}</div>`),
     regla: () => vent(e(W.GLOSARIO[U.modal[1]].t), regla(U.modal[1])),
     instalar: () => vent('Instalar como app', `<div class="regla">${/iPhone|iPad/.test(navigator.userAgent) ? '<p>1. Abrí esta página en Safari.</p><p>2. Tocá Compartir.</p><p>3. Elegí «Agregar a inicio».</p>' : '<p>1. Abrí esta página en Chrome.</p><p>2. Tocá el menú ⋮.</p><p>3. Elegí «Instalar app» o «Agregar a la pantalla principal».</p>'}</div>`),
-    marcadores: () => {
-      const C = S.com, pasoN = (n) => `<div class="campo"><span class="esc1"><img src="img/naciones/${n}.webp" alt=""><span>${NN(n)}<br><button class="term" data-a="activa" data-v="${n}">${S.nac[n].activa ? 'Activa' : 'Pasiva'}</button></span></span><span class="cuenta"><button data-a="paso" data-v="${n}|1" ${S.nac[n].paso >= 3 ? 'disabled' : ''}>−</button><b style="min-width:6.2rem;font-size:1.05rem">${S.nac[n].paso ? `a ${pl(S.nac[n].paso, 'paso', 'pasos')}` : 'En Guerra'}</b><button data-a="paso" data-v="${n}|-1" ${S.nac[n].paso <= 0 ? 'disabled' : ''}>+</button></span></div>`;
-      return vent('Marcadores', `<p class="gris">La app los lleva sola. Tocá acá solo para modificar algo, por ejemplo por una carta tuya.</p><div class="dos"><div><h3>Comunidad</h3>${campo('Corrupción', cuenta('mk', 'corrupcion', C.corrupcion, 0, 12))}${W.enMordor(S) ? campo('Marca de Mordor', cuenta('mk', 'mordor', C.mordor, 0, 5)) : campo('Avance', cuenta('mk', 'avance', C.avance, 0, 12))}${campo('Está', b('oculta', C.oculta ? 'Oculta' : 'Descubierta', { c: 'ch' }))}${W.enMordor(S) ? '' : campo(`Figura en ${e(N(C.lugar))}`, b('lugarCom', 'Cambiar', { c: 'ch' }))}
-        <h3>En la Comunidad</h3><div class="caras">${Object.keys(W.COMPANEROS).map((p) => `<button data-a="mkComp" data-v="${p}" ${W.donde(S, p) ? 'disabled' : ''} aria-label="${PJ(p)}" aria-pressed="${C.companeros.includes(p)}">${cara(p, C.companeros.includes(p) ? '' : 'no')}</button>`).join('')}</div>
-        <h3>Anillos Élficos</h3>${campo('Tuyos', cuenta('mk', 'anPl', S.anillos.pl, 0, 3))}${campo('De la Sombra', cuenta('mk', 'anS', S.anillos.s, 0, 3))}<h3>Dados</h3>${campo('Te quedan', cuenta('mk', 'quedan', S.pl.quedan, 0, 6))}${campo('En la Casilla de Búsqueda', cuenta('mk', 'caza', S.caza, 0, 12))}</div>
-        <div><h3>Política</h3>${[...W.LIBRES, ...W.OSCURAS].map(pasoN).join('')}<h3>Cartas de la Sombra</h3><p>${pl(S.mano.length, 'carta', 'cartas')} en la mano.</p>${S.mesa.length ? `<p>Sobre la mesa:</p>${S.mesa.map((c) => campo(`<button class="term" data-a="lupa" data-v="img/cartas/${c}.webp">${e(W.CARTAS[c].n)}</button>`, b('sacarMesa', 'Descartar', { v: c, c: 'ch' }))).join('')}` : ''}</div></div>`);
-    },
+    marcadores: () => vent('Marcadores', `<p class="gris">La app los lleva sola. Tocá acá solo para modificar algo, por ejemplo por una carta tuya. También podés tocarlos en el tablero.</p><div class="dos"><div><h3>Comunidad</h3>${BL.com()}<h3>En la Comunidad</h3>${BL.grupo()}${W.puedenGuiar(S).length > 1 ? `<h3>Guía</h3>${elegirGuia()}` : campo('Guía', NOM_G(W.guia(S)))}
+        <h3>Puntos de Victoria</h3>${BL.pv()}<h3>Anillos Élficos</h3>${BL.an()}<h3>Dados</h3>${campo('Te quedan', cuenta('mk', 'quedan', S.pl.quedan, 0, 6))}${campo('En la Casilla de Búsqueda', cuenta('mk', 'caza', S.caza, 0, 12))}</div>
+        <div><h3>Política</h3>${BL.pol()}<h3>Cartas de la Sombra</h3><p>${pl(S.mano.length, 'carta', 'cartas')} en la mano.</p>${S.mesa.length ? `<p>Sobre la mesa:</p>${S.mesa.map((c) => campo(`<button class="term" data-a="lupa" data-v="img/cartas/${c}.webp">${e(W.CARTAS[c].n)}</button>`, b('sacarMesa', 'Descartar', { v: c, c: 'ch' }))).join('')}` : ''}</div></div>`),
     politica: () => vent('Avanzar en la Política', `<div class="col1">${W.LIBRES.map((n) => { const X = S.nac[n], off = X.paso <= (X.activa ? 0 : 1) || (S.mesa.includes('E20') && !X.activa); return b('pol', escudo(n, `${NN(n)}<small>${X.paso ? `a ${pl(X.paso, 'paso', 'pasos')} de En Guerra, ${X.activa ? 'activa' : 'pasiva'}` : 'En Guerra'}</small>`), { v: n, off }); }).join('')}</div>`),
     anillo: () => vent('Usar un Anillo Élfico', S.pl.dados ? `<p>${U.f.i === undefined ? 'Tocá el dado que cambiás.' : '¿A qué cara?'} El Anillo pasa a la Sombra.</p><div class="lista">${U.f.i === undefined ? S.pl.dados.map((d, i) => (d.usado ? '' : dado(d.c, { pl: true, gr: true, a: 'anD', v: i }))).join('') : 'CEMH'.split('').map((c) => dado(c, { pl: true, gr: true, a: 'anC', v: c })).join('')}</div>` : `<p>Cambiá la cara de un dado tuyo en la mesa. El Anillo pasa a la Sombra.</p>${b('anC', 'Hecho', { v: 'C', c: 'a' })}`),
   };
@@ -255,7 +272,7 @@
   const AN = W.TABLERO.an, AL = W.TABLERO.al, VB = [0, 0, AN, AL]; let vista = null, focoAnt = '';
   function marcas(p) { // qué se resalta en el mapa
     if (U.m) { const r = U.m.regs(); return { opciones: r, aros: U.m.aro ? [U.m.aro] : [], mias: true }; }
-    if (U.ver) return { aros: [U.ver], mias: true };
+    if (U.ver) return U.ver[0] === '@' ? {} : { aros: [U.ver], mias: true };
     if (p.tipo === 'orden') { const f = [], a = []; for (const q of p.datos.efs || []) { if (q.m === 'mover') f.push([q.de, q.a]); else a.push(q.r || q.a); } const t = p.datos.ataca; if (t) { f.push([t.de, t.a]); a.push(t.a); } return { flechas: f, aros: a }; }
     if (p.tipo === 'batalla') return { aros: [S.batalla.a], flechas: p.marca ? [p.marca] : p.accion === 'avanza' ? [[S.batalla.de, S.batalla.a]] : [], opciones: U.f.ret ? p.retiradas : [] };
     if (U.comRegs && U.comRegs.length && (p.tipo === 'pide' || p.tipo === 'sigueAccion')) return { opciones: U.comRegs, aros: U.f.lugar ? [U.f.lugar] : [], mias: true };
@@ -267,7 +284,7 @@
     if (S.ganador && !U.verFin) { U.p = W.pendiente(S); final(); return modal(); }
     if (!$('mapa')) { app.innerHTML = `<main class="mesa"><header class="banda" id="banda"></header><div class="tira" id="tira"></div><div class="plano" id="plano"><img class="tab" id="tab" src="${W.TABLERO.img}" alt="" draggable="false" style="width:${AN}px;height:${AL}px"><svg class="mapa" id="mapa" role="img" aria-label="Mapa">${DIB.fijo()}<g id="vivo" class="vivo"></g></svg><div class="lupas"><button data-a="zoom" data-v="1.4" aria-label="Acercar">+</button><button data-a="zoom" data-v=".714" aria-label="Alejar">−</button><button data-a="todo" aria-label="Ver todo">⤢</button></div></div><section class="panel" id="panel"></section></main>`; gestos(); vista = null; focoAnt = ''; }
     const p = W.pendiente(S); U.comRegs = null; U.p = p;
-    const mod = U.m, pan = U.ver ? verRegion(U.ver) : mod ? panel('lib', mod.cap, e(mod.t), `<p class="paso">${e(mod.p)}</p>${mod.extra ? mod.extra() : ''}`, `${mod.pie ? mod.pie() : ''}${mod.fin ? '' : b('volver', 'Cancelar', { c: 'ch' })}`) : PAN[p.tipo](p);
+    const mod = U.m, pan = U.ver ? (U.ver[0] === '@' ? verPista(U.ver.slice(1)) : verRegion(U.ver)) : mod ? panel('lib', mod.cap, e(mod.t), `<p class="paso">${e(mod.p)}</p>${mod.extra ? mod.extra() : ''}`, `${mod.pie ? mod.pie() : ''}${mod.fin ? '' : b('volver', 'Cancelar', { c: 'ch' })}`) : PAN[p.tipo](p);
     $('banda').innerHTML = `<h1>Turno ${S.turno || 1} · Estrategia ${W.nombreEstrategia(S) === 'Militar' ? 'Militar' : 'de Corrupción'}</h1><button class="bt" data-a="deshacer" ${hist.length ? '' : 'disabled'}>Deshacer</button><button class="bt" data-a="abrir" data-v="registro">Registro</button><button class="bt" data-a="abrir" data-v="reglas">Reglas</button><button class="bt" data-a="abrir" data-v="menu">Menú</button>`;
     const C = S.com, nac = (n) => `<span class="${S.nac[n].paso === 0 ? 'gue' : S.nac[n].activa ? '' : 'pas'}" title="${NN(n)}"><img src="img/naciones/${n}.webp" decoding="sync" alt="${NN(n)}"><i>${S.nac[n].paso || '⚔'}</i></span>`;
     $('tira').innerHTML = `<div class="chip"><b class="s">${W.pv(S, 'S')}</b><small>de 10<br>Sombra</small><b class="l">${W.pv(S, 'PL')}</b><small>de 4<br>vos</small></div>
@@ -278,7 +295,7 @@
       <div class="chip dd">${S.dados.length ? S.dados.map((d) => dado(d.c, { u: d.usado })).join('') : '<small>La Sombra<br>no tiró</small>'}<i class="barra" aria-hidden="true">/</i>${dado('O')}<b class="s" title="Dados en la Casilla de Búsqueda">${S.caza}</b></div>`;
     const el = $('panel'), mismo = el.dataset.k === claveP(p), y = el.scrollTop; el.className = 'panel ' + pan.c; el.innerHTML = pan.h; el.dataset.k = claveP(p); el.scrollTop = mismo ? y : 0;
     const M = marcas(p); $('vivo').innerHTML = DIB.vivo(S, M);
-    const op = new Set(M.opciones || []); $('mapa').classList.toggle('no', !!(U.m && op.size)); document.querySelectorAll('.celda').forEach((c) => c.classList.toggle('opc', op.has(c.dataset.r)));
+    const op = new Set(M.opciones || []); $('mapa').classList.toggle('no', !!(U.m && op.size)); document.querySelectorAll('.pista').forEach((c) => c.classList.toggle('sel', c.dataset.r === U.ver)); document.querySelectorAll('.celda').forEach((c) => c.classList.toggle('opc', op.has(c.dataset.r)));
     const foco = [...(M.aros || []), ...(M.flechas || []).flat()], cl = claveP(p) + foco.join();
     if (!vista) verTodo(); if (cl !== focoAnt && foco.length && !U.m && !U.ver) enfocar(foco); focoAnt = cl;
     modal();
@@ -287,7 +304,7 @@
   const modal = () => { const m = $('modal'); m.hidden = !U.modal; const c = m.querySelector('.cuerpo'), y = c ? c.scrollTop : 0, k = U.modal && U.modal.join(); m.innerHTML = U.modal ? MOD[U.modal[0]]() : ''; const d = m.querySelector('.cuerpo'); if (d && m.dataset.k === k) d.scrollTop = y; m.dataset.k = k || ''; };
   function portada() {
     const g = leer();
-    $('app').innerHTML = `<main class="portada"><div class="arte" style="background-image:url(img/arte/portada.webp)"></div><div class="txt"><h1>La Guerra del Anillo</h1><p class="sub">En solitario contra el bot Queller</p><p style="font-size:1.25rem">El bot conduce a la Sombra. Vos, a los Pueblos Libres.</p><div class="lista">${g ? b('continuar', `Seguir en el turno ${g.S.turno || 1}`, { c: 'p' }) : ''}${g && !U.f.seguro ? b('seguro', 'Nueva partida') : b('nueva', g ? 'Sí, empezar de cero' : 'Nueva partida', { c: g ? '' : 'p', s: g ? 'se pierde la partida guardada' : '' })}${b('importar', 'Cargar una copia')}${instalada() ? '' : b('instalar', 'Instalar como app')}</div></div></main>`;
+    $('app').innerHTML = `<main class="portada"><div class="arte" style="background-image:url(img/arte/portada.webp)"></div><div class="txt"><h1>La Guerra del Anillo</h1><p class="sub">Modo solitario contra el bot Queller</p><div class="lista">${g ? b('continuar', `Seguir en el turno ${g.S.turno || 1}`, { c: 'p' }) : ''}${g && !U.f.seguro ? b('seguro', 'Nueva partida') : b('nueva', g ? 'Sí, empezar de cero' : 'Nueva partida', { c: g ? '' : 'p', s: g ? 'se pierde la partida guardada' : '' })}${b('importar', 'Cargar una copia')}${instalada() ? '' : b('instalar', 'Instalar como app')}</div></div></main>`;
   }
   function final() {
     const s = S.ganador.bando === 'S';
@@ -323,6 +340,7 @@
   }
   function lupa(f, cx, cy) { const [w, h, r] = caja(), dx = (cx === undefined ? 0 : cx - r.left - w / 2), dy = (cy === undefined ? 0 : cy - r.top - h / 2), k = vista.k; vista.k = Math.max(Math.min(w / AN, h / AL), Math.min(3, k * f)); vista.x += dx / k - dx / vista.k; vista.y += dy / k - dy / vista.k; poner(); }
   function tocar(r) {
+    if (r[0] === '@') { if (U.m) return avisar('Primero terminá o cancelá lo que estás haciendo.'); if (!U.antes) U.antes = { ...vista }; U.ver = r; U.edita = false; const [x, y, an, al] = DIB.PISTAS[r.slice(1)], [w, h] = caja(); vista = { x: x + an / 2, y: y + al / 2, k: Math.min(1.5, w / (an + 60), h / (al + 60)) }; poner(); return dibujar(); }
     if (U.m) { if (U.m.regs().includes(r)) return U.m.tap(r); const no = U.m.no && U.m.no(r); return avisar(no ? (no.endsWith('.') ? no : no + '.') : `${N(r)} no se puede elegir ahora.`); }
     if (!U.ver && U.comRegs && U.comRegs.includes(r)) { if (U.p.tipo === 'batalla') return hacer(() => W.confirmarBatalla(S, U.p, { respuesta: 'retirada', region: r })); if (U.p.tipo === 'pide' && S.pide.tipo === 'bajas') U.f.r = r; else U.f.lugar = r; return dibujar(); }
     U.ver = r; U.edita = false; U.edTodo = false; return dibujar();
@@ -331,14 +349,15 @@
 
   // --- Acciones ---
   const alternar = (l, x) => (l.includes(x) ? l.filter((q) => q !== x) : [...l, x]);
-  const pasoMk = { corrupcion: (d) => W.corrupcion(S, d), avance: (d) => { S.com.avance += d; }, mordor: (d) => W.pasoMordor(S, d), anPl: (d) => { S.anillos.pl += d; }, anS: (d) => { S.anillos.s += d; }, quedan: (d) => { S.pl.quedan += d; S.pl.dados = null; S.pl.voluntad = null; S.pl.salteo = S.turno; W.cambio(S, 'dadosPL'); }, caza: (d) => { S.caza += d; } };
+  const ajustar = (bd, d) => { S.ajustePV = S.ajustePV || { S: 0, PL: 0 }; S.ajustePV[bd] += d; W.anotar(S, `Modificaste los Puntos de Victoria ${bd === 'S' ? 'de la Sombra' : 'de los Pueblos Libres'}: ${W.pv(S, bd)}.`); W.cambio(S, 'tablero'); };
+  const pasoMk = { pvS: (d) => ajustar('S', d), pvPL: (d) => ajustar('PL', d), corrupcion: (d) => W.corrupcion(S, d), avance: (d) => { S.com.avance += d; }, mordor: (d) => W.pasoMordor(S, d), anPl: (d) => { S.anillos.pl += d; }, anS: (d) => { S.anillos.s += d; }, quedan: (d) => { S.pl.quedan += d; S.pl.dados = null; S.pl.voluntad = null; S.pl.salteo = S.turno; W.cambio(S, 'dadosPL'); }, caza: (d) => { S.caza += d; } };
   const A = {
     nueva: () => { S = W.nuevaPartida(); hist = []; U = limpio(); guardar(); dibujar(); }, continuar: () => { const g = leer(); if (g) { S = g.S; hist = g.hist || []; } U = limpio(); dibujar(); }, inicio: () => { S = null; U = limpio(); dibujar(); },
     seguro: () => { U.f.seguro = true; dibujar(); }, deshacer: () => { if (!hist.length) return; S = JSON.parse(hist.pop()); U = limpio(); guardar(); dibujar(); },
     abrir: (v) => { U.modal = [v]; if (v !== 'menu' || !U.m) U.f.seguro = false; dibujar(); }, cerrar: () => { U.modal = U.modal && U.modal[0] === 'lupa' && U.modal[2] ? [U.modal[2]] : null; dibujar(); }, lupa: (v) => { U.modal = ['lupa', v, U.modal && U.modal[0]]; dibujar(); }, verFin: () => { U.verFin = true; dibujar(); }, regla: (v) => { U.modal = ['regla', v]; dibujar(); },
     volver: () => { const c = U.f; U = limpio(); U.f = c; dibujar(); }, atrasModo: () => U.m.atras(), hechoModo: (v) => U.m.hecho(v),
-    zoom: (v) => lupa(+v), todo: () => verTodo(), irCom: () => { if (!W.enMordor(S)) { enfocar([S.com.lugar]); U.ver = S.com.lugar; U.edita = false; dibujar(); } },
-    cerrarVer: () => { U.ver = null; dibujar(); }, edita: () => { U.edita = true; dibujar(); }, noEdita: () => { U.edita = false; dibujar(); }, edTodo: () => { U.edTodo = true; dibujar(); },
+    zoom: (v) => lupa(+v), todo: () => verTodo(), irCom: () => { if (W.enMordor(S)) { tocar('@mordor'); } else { enfocar([S.com.lugar]); U.ver = S.com.lugar; U.edita = false; dibujar(); } },
+    verGuia: () => tocar('@guia'), cerrarVer: () => { if (U.antes) { vista = U.antes; U.antes = null; poner(); } U.ver = null; dibujar(); }, edita: () => { U.edita = true; dibujar(); }, noEdita: () => { U.edita = false; dibujar(); }, edTodo: () => { U.edTodo = true; dibujar(); },
     ed: (v) => { const [bd, k, n, d] = v.split('|'); hacer(() => W.editar(S, bd, U.ver, k, +d, n || undefined), true); }, edPj: (v) => { const [bd, p] = v.split('|'); hacer(() => W.editar(S, bd, U.ver, p, -1), true); },
     control: () => hacer(() => { const r = U.ver, a = W.otroBando(W.controla(S, r)); if (W.sitiados(S, r, W.otroBando(a)) || W.hayUnidades(S, r, W.otroBando(a))) throw new Error('Primero sacá las tropas de quien lo controla'); W.capturar(S, r, a); }, true),
     porque: () => { U.porque = !U.porque; dibujar(); },
@@ -372,7 +391,8 @@
     ret: () => { U.f.ret = true; dibujar(); enfocar([S.batalla.a, ...U.p.retiradas]); }, noRet: () => { U.f.ret = false; dibujar(); },
     bat: (v) => { const p = U.p, t = v === 'avanzo' ? sel() : null; if (t && !W.nU(t)) return avisar('Para avanzar tiene que ir al menos una unidad.'); return hacer(() => W.confirmarBatalla(S, p, { carta: v === 'carta', respuesta: v, sigue: v === 'sigo', t })); },
     mk: (v) => { const [k, d] = v.split('|'); hacer(() => { pasoMk[k](+d); W.cambio(S, 'comunidad'); }, true); }, oculta: () => hacer(() => { S.com.oculta = !S.com.oculta; }, true), mkComp: (p) => hacer(() => { S.com.companeros = Object.keys(W.COMPANEROS).filter((q) => (q === p ? !S.com.companeros.includes(p) : S.com.companeros.includes(q))); }, true),
-    lugarCom: () => { U.modal = null; modo({ cap: 'Modificar', t: '¿Dónde está la Comunidad?', p: 'Tocá su región.', regs: () => Object.keys(W.VECINAS), tap: (r) => hacer(() => { S.com.lugar = r; W.cambio(S, 'comunidad'); }) }); },
+    guia: (p) => hacer(() => { S.com.guia = p; W.anotar(S, `El Guía es ${PJ(p)}.`); }, true),
+    lugarCom: () => { U.modal = null; U.ver = null; modo({ cap: 'Modificar', t: '¿Dónde está la Comunidad?', p: 'Tocá su región.', regs: () => Object.keys(W.VECINAS), tap: (r) => hacer(() => { S.com.lugar = r; W.cambio(S, 'comunidad'); }) }); },
     paso: (v) => { const [n, d] = v.split('|'); hacer(() => { S.nac[n].paso += +d; W.cambio(S, 'tablero'); }, true); }, activa: (n) => hacer(() => { S.nac[n].activa = !S.nac[n].activa; }, true), sacarMesa: (c) => hacer(() => W.quitarDeMesa(S, c), true),
     exportar: () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' })); a.download = `queller-tablero-turno-${S.turno}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); },
     importar: () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.onchange = async () => { try { const n = JSON.parse(await i.files[0].text()); if (n.v !== 2 || !n.mapa) throw new Error(); W.pendiente(n); if (S) hist.push(JSON.stringify(S)); S = n; U = limpio(); guardar(); dibujar(); } catch (x) { avisar('Ese archivo no es una partida de esta app.'); } }; i.click(); },
@@ -385,6 +405,6 @@
   window.addEventListener('appinstalled', () => { instala = null; avisar('Listo: la app quedó instalada.'); });
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
   // Imágenes chicas listas en memoria, para que no aparezcan en blanco al redibujar.
-  W.listas = [...[...'CEHMW'].map((c) => `dados/L_${c}`), ...[...'ACEHMO'].map((c) => `dados/S_${c}`), ...Object.keys(W.NACIONES).map((n) => 'naciones/' + n), ...['portadores', ...Object.keys(W.PERSONAJES)].flatMap((p) => ['retratos/' + p, 'fichas/' + p]), 'arte/rivendel', 'arte/torre'].map((u) => { const i = new Image(); i.src = `img/${u}.webp`; return i; });
+  W.listas = [...[...'CEHMW'].map((c) => `dados/L_${c}`), ...[...'ACEHMO'].map((c) => `dados/S_${c}`), ...Object.keys(W.NACIONES).map((n) => 'naciones/' + n), ...['portadores', ...Object.keys(W.PERSONAJES)].flatMap((p) => ['retratos/' + p, 'fichas/' + p]), ...['avance', 'avance_desc', 'corrupcion', 'pv_l', 'pv_s', 'anillo0', 'anillo1', 'anillo2', 'anillo_s', ...W.LIBRES.flatMap((n) => [n + '_a', n + '_p']), ...W.OSCURAS.map((n) => n + '_a')].map((k) => 'marcas/' + k), ...['gollum', ...Object.keys(W.COMPANEROS)].map((p) => `personajes/${p}_a`), 'arte/rivendel', 'arte/torre'].map((u) => { const i = new Image(); i.src = `img/${u}.webp`; return i; });
   U = limpio(); dibujar();
 })(window.WOTR);

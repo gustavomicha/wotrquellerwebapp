@@ -10,4 +10,3 @@ def ficha(k, origen, x, y, r):
     m = Image.new('L', (384, 384)); ImageDraw.Draw(m).ellipse((2, 2, 382, 382), fill=255); i.putalpha(m)
     i.resize((128, 128), Image.LANCZOS).save(R / 'fichas' / f'{k}.webp', quality=86)
 for k, v in CARA.items(): ficha(k, R / 'retratos' / f'{k}.webp', *v)
-ficha('portadores', R / 'arte' / 'portadores.webp', 200, 690, 190)

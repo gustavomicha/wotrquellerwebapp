@@ -80,3 +80,10 @@ test('una carta propia recluta aunque la Nación no esté En Guerra, solo de los
   S.ref.rohan.eli = 0; S.muertos.rohan.eli = 2; tira(() => W.reclutarCarta(S, { r: 'edoras', n: 'rohan', k: 'eli' }), /refuerzos/); eq(S.muertos.rohan.eli, 2);
   tira(() => W.reclutarCarta(S, { r: 'orthanc', n: 'rohan', k: 'reg' }), /Sombra/);
 });
+test('el Guía es siempre del Nivel más alto; si empatan se elige, y sin nadie guía Gollum', () => {
+  const S = nueva(); eq(W.guia(S), 'gandalf'); S.com.guia = 'trancos'; eq(W.guia(S), 'trancos'); S.com.guia = 'merry'; eq(W.guia(S), 'gandalf');
+  S.com.companeros = ['boromir', 'gimli', 'merry']; eq(W.puedenGuiar(S).join(), 'boromir,gimli'); S.com.companeros = ['pippin']; eq(W.guia(S), 'pippin'); S.com.companeros = []; eq(W.guia(S), 'gollum');
+});
+test('los Puntos de Victoria se pueden ajustar a mano sin perder la cuenta', () => {
+  const S = nueva(); W.capturar(S, 'edoras', 'S'); eq(W.pv(S, 'S'), 1); S.ajustePV = { S: 2, PL: 0 }; eq(W.pv(S, 'S'), 3); W.capturar(S, 'lorien', 'S'); eq(W.pv(S, 'S'), 5); eq(W.pv(S, 'PL'), 0);
+});

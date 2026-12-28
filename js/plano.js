@@ -107,7 +107,7 @@
     dorwmeridional: [1431,637],
     rhuneste: [1641,387],
     khand: [1451,1202],
-    gorgoroth: [1583,991],
+    gorgoroth: [1612,1006],
   };
   // Centro del dibujo de cada Asentamiento, para marcar quién lo controla.
   W.BANDERA = {

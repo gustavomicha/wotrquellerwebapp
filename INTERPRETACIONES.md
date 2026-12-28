@@ -41,3 +41,5 @@ Esta lista es solo lo que decidí yo. Si algo no te cierra, decime el número.
 19. **Tus cartas sobre la mesa que bloquean a la Sombra.** La app no sabe que están. Si una orden no se puede cumplir por eso,
     resolvelo en la mesa y modificá el mapa.
 20. **Fronteras.** Las 232 que usa la app coinciden con las líneas de la imagen del tablero (se comprueba al generar el mapa).
+21. **Puntos de Victoria a mano.** Se cuentan solos por los Asentamientos conquistados. Si los cambiás en el marcador, la app guarda esa
+    diferencia aparte y la suma siempre; la Sombra la tiene en cuenta como si fueran puntos reales.

@@ -47,8 +47,12 @@
   W.anotar = (S, txt, secreto) => S.registro.push({ t: S.turno, txt, ...(secreto ? { secreto: true } : {}) });
 
   // --- Consultas ---
-  W.pv = (S, bando) => Object.keys(S.asent).reduce((s, k) =>
-    s + (W.ASENTAMIENTOS[k].bando !== bando && S.asent[k].dueno === bando ? W.ASENTAMIENTOS[k].pv : 0), 0);
+  // Puntos de Victoria: los Asentamientos conquistados, más lo que se haya sumado o restado a mano.
+  W.conquistas = (S, bando) => Object.keys(S.asent).filter((k) => W.ASENTAMIENTOS[k].bando !== bando && S.asent[k].dueno === bando && W.ASENTAMIENTOS[k].pv);
+  W.pv = (S, bando) => Math.max(0, W.conquistas(S, bando).reduce((s, k) => s + W.ASENTAMIENTOS[k].pv, 0) + ((S.ajustePV && S.ajustePV[bando]) || 0));
+  // El Guía es siempre un Compañero del Nivel más alto que haya en la Comunidad; si empatan, elige el jugador. Sin nadie, Gollum.
+  W.puedenGuiar = (S) => { const l = S.com.companeros, m = Math.max(...l.map((p) => W.PERSONAJES[p].nivel)); return l.filter((p) => W.PERSONAJES[p].nivel === m); };
+  W.guia = (S) => { const l = W.puedenGuiar(S); return !l.length ? 'gollum' : l.includes(S.com.guia) ? S.com.guia : l[0]; };
   W.enGuerra = (S, n) => S.nac[n].paso === 0;
   W.enMordor = (S) => S.com.mordor !== null;
   W.enInicio = (S) => S.com.lugar === 'rivendel' && S.com.avance === 0 && !W.enMordor(S);

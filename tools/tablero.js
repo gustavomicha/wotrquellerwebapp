@@ -120,6 +120,7 @@ for (const r of ids) {
     p += Math.hypot(x - mx, y - my) / K * 0.12; if (!mejor || p < mejor[0]) mejor = [p, x, y]; }
   POS[r] = co(mejor[1], mejor[2]).map(Math.round);
 }
+POS.gorgoroth = [1612, 1006]; // a la derecha de la Marca de Mordor, para no taparla
 const BAN = {}; for (const r in dibujos) BAN[r] = co(dibujos[r][0] * K, dibujos[r][1] * K).map(Math.round);
 const t = (o) => '{\n' + Object.keys(o).map((k) => `    ${k}: ${JSON.stringify(o[k])},`).join('\n') + '\n  }';
 fs.writeFileSync(salida, `// Generado por tools/tablero.py a partir de la imagen del tablero. No editar a mano.

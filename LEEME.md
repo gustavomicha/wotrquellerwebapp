@@ -12,7 +12,8 @@ Sombra y vos solo cargás lo que pasa en la mesa. Es otra app que la v1 (`C:\dev
 
 El mapa es la imagen del tablero del mod de Tabletop Simulator que eligió el usuario (`img/tablero.webp`), con el contorno real de cada
 región (`js/plano.js`). Se regenera con `python tools/tablero.py <imagen>`, que también compara las fronteras con `js/mapa.js`.
-El resto del arte es el de la v1 (portada, texturas, dados, cartas, retratos, escudos). `tools/fichas.py` recorta las caras del mapa.
+El resto del arte es el de la v1 (portada, texturas, dados, cartas, retratos, escudos). `tools/fichas.py` recorta las caras del mapa
+y `tools/marcadores.py` saca del mod las fichas de los marcadores (Avance, Corrupción, Puntos de Victoria, Anillos, Naciones).
 Las imágenes tienen derechos de autor de sus dueños.
 
 | Archivo | Qué tiene |
