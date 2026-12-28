@@ -63,7 +63,7 @@
 
   // Mover un ejército propio. hecho({de,a,t})
   function modoMover(hecho, { libre = false, no = [], cap = 'Tu acción', pie } = {}) {
-    const de = () => modo({ cap, t: 'Mover un ejército', p: 'Tocá en el mapa el ejército que querés mover.', regs: () => W.ejercitos(S, 'PL').filter((r) => !no.includes(r)), tap: a_, pie });
+    const de = () => modo({ cap, t: 'Mover un ejército', p: libre ? 'Tocá en el mapa el ejército o los Compañeros que querés mover.' : 'Tocá en el mapa el ejército que querés mover.', regs: () => (libre ? Object.keys(S.mapa).filter((r) => { const t = W.enCampo(S, r, 'PL'); return t && !W.esVacia(t); }) : W.ejercitos(S, 'PL')).filter((r) => !no.includes(r)), tap: a_, pie });
     const a_ = (r) => {
       elegirTropa(W.enCampo(S, r, 'PL'));
       modo({ cap, t: `Desde ${N(r)}`, p: 'Ajustá qué se mueve y tocá la región de destino.', extra: selHtml, aro: r, pie: () => b('atrasModo', 'Otro ejército', { c: 'ch' }), atras: de,
@@ -91,6 +91,15 @@
     const a_ = (r) => { const n = W.asentamiento(r).nac, R = S.ref[n], uno = (k, t, off) => b('hechoModo', t, { v: k, s: `quedan ${R[k]}`, off: off || !R[k] });
       modo({ cap, t: `Reclutar en ${N(r)}`, p: `¿Qué entra? Con un dado: una Élite, o dos figuras entre Regulares y Líderes en dos Asentamientos distintos.`, aro: r, regs: () => [], pie: () => b('atrasModo', 'Otro lugar', { c: 'ch' }), atras: de,
         extra: () => `<div class="acc">${uno('reg', 'Un Regular')}${uno('eli', 'Una Élite', sinElite)}${uno('lid', 'Un Líder', !W.hayUnidades(S, r, 'PL'))}</div>`, hecho: (k) => hecho({ r, n, k }) }); };
+    de();
+  }
+  function modoReclutarCarta() { // de a una figura, donde diga la carta
+    const cap = 'Tu carta', de = () => modo({ cap, t: 'Reclutar por la carta', p: 'Tocá la región que dice la carta.', regs: () => Object.keys(W.VECINAS).filter((r) => W.puedeCartaEn(S, r)), tap: a_, no: () => 'Ahí no podés reclutar: hay un ejército enemigo o el Asentamiento es de la Sombra.' });
+    const a_ = (r) => { const nac = W.region(r).nac, ns = [...new Set([nac, ...Object.keys((W.tropaEn(S, r, 'PL') || T()).u), ...W.LIBRES])].filter((n) => W.LIBRES.includes(n)); let todas = !W.LIBRES.includes(nac);
+      modo({ cap, t: `Reclutar en ${N(r)}`, p: 'Tocá cada figura que entra. Aunque la Nación no esté En Guerra, por una carta se puede.', fin: true, aro: r, regs: () => [], no: () => 'Para cambiar de lugar, tocá «Otra región».', atras: de,
+        pie: () => b('volver', 'Listo', { c: 'a gr' }) + b('atrasModo', 'Otra región', { c: 'ch' }),
+        extra: () => { const t = W.tropaEn(S, r, 'PL'); return `<p class="gris">Ahora hay: ${t && !W.esVacia(t) ? e(W.decirTropa(t)) : 'nadie'}.</p>${(todas ? ns : ns.slice(0, 1)).map((n) => `<h3>${escudo(n, NN(n))}</h3><div class="acc tres">${[['reg', 'Regular'], ['eli', 'Élite'], ['lid', 'Líder']].map(([k, x]) => b('hechoModo', `+1 ${x}`, { v: `${n}|${k}`, s: `quedan ${S.ref[n][k]}`, off: !S.ref[n][k] || (k === 'lid' && !W.nU(t)) })).join('')}</div>`).join('')}${todas ? '' : b('hechoModo', 'Otras Naciones', { v: 'todas', c: 'ch' })}`; },
+        hecho: (v) => { if (v === 'todas') { todas = true; return dibujar(); } const [n, k] = v.split('|'); return hacer(() => W.reclutarCarta(S, { r, n, k }), true); } }); };
     de();
   }
   function modoSeparar(hecho, { cap = 'Tu acción', pie } = {}) {
@@ -137,7 +146,7 @@
       if (A.tipo === 'ejercito') return panel('lib', 'Tu acción', 'Podés mover otro ejército', P(['Con el mismo dado, y tiene que ser uno distinto.']), b('sig', 'Mover otro', { v: 'ejercito', c: 'a gr' }) + b('finAcc', 'Listo', { c: 'gr' }));
       if (A.tipo === 'alistar') return panel('lib', 'Tu acción', 'Podés reclutar otra figura', P(['Un Regular o un Líder, en otro Asentamiento.']), b('sig', 'Reclutar otra', { v: 'alistar', c: 'a gr' }) + b('finAcc', 'Listo', { c: 'gr' }));
       if (A.tipo === 'moverComp') return panel('lib', 'Tu acción', 'Podés mover a otros Compañeros', P(['Con el mismo dado podés mover a todos los que están en el mapa.']), b('sig', 'Mover a otros', { v: 'moverComp', c: 'a gr' }) + b('finAcc', 'Listo', { c: 'gr' }));
-      return panel('lib', 'Tu acción', A.que === 'carta' ? 'Resolvé tu carta' : 'Resolvé tu acción', P(['Hacé en la mesa lo que dice y pasá acá lo que cambió. Si tocás una región, podés sumar o sacar figuras.']) + `<div class="acc">${b('lib', 'Mover tropas', { v: 'mover' })}${b('lib', 'Atacar', { v: 'atacar' })}${b('lib', 'Separar Compañeros', { v: 'separar', off: W.enMordor(S) || !S.com.companeros.length })}${b('abrir', 'Marcadores y Política', { v: 'marcadores' })}</div>`, b('finAcc', 'Terminé', { c: 'a gr' }));
+      return panel('lib', 'Tu acción', A.que === 'carta' ? 'Resolvé tu carta' : 'Resolvé tu acción', P(['Hacé en la mesa lo que dice y pasá acá lo que cambió en el tablero.']) + `<div class="acc">${b('lib', 'Reclutar', { v: 'reclutar' })}${b('lib', 'Mover', { v: 'mover', s: 'tropas o Compañeros' })}${b('lib', 'Atacar', { v: 'atacar' })}${b('lib', 'Separar Compañeros', { v: 'separar', off: W.enMordor(S) || !S.com.companeros.length })}${b('abrir', 'Marcadores y Política', { v: 'marcadores', s: 'Corrupción, Avance, Naciones' })}${b('lib', 'Modificar una región', { v: 'region', s: 'sacar o poner figuras' })}</div>`, b('finAcc', 'Terminé', { c: 'a gr' }));
     },
     pide: () => (S.pide.tipo === 'comunidad' ? comunidad() : bajasCarta()),
     batalla: (p) => batalla(p),
@@ -199,7 +208,7 @@
     return panel(['elegi', 'respuesta', 'bajas', 'seguis', 'avancePL'].includes(p.accion) ? 'lib' : 'som', cap, t, fuerzas + x + medio, pie);
   }
 
-  // --- Ficha de una región: qué hay, cuánto vale, a dónde va. También sirve para corregir ---
+  // --- Ficha de una región: qué hay, cuánto vale, a dónde va. También sirve para modificarlo ---
   function verRegion(r) {
     const A = W.asentamiento(r), R = W.region(r), an = W.analizar(S), h = [];
     h.push(`${A && A.tipo !== 'villa' && LUGARES.has(r) ? `<div class="sitio"><img src="img/lugares/${r}.webp" alt="">` : '<div>'}<p class="gris">${[R.nac ? `Tierras ${W.deNacion[R.nac]}` : 'Tierra de nadie', A ? { baluarte: 'Baluarte', ciudad: 'Ciudad' }[A.tipo] || 'Villa' : W.FORTIFICACION[r] ? 'Fortificación' : '', A && A.pv ? pl(A.pv, 'Punto de Victoria', 'Puntos de Victoria') : '', A ? (W.controla(S, r) === 'S' ? 'de la Sombra' : 'tuyo') : ''].filter(Boolean).join(' · ')}</p></div>`);
@@ -217,7 +226,7 @@
         if (t.pj.length) h.push(`<div class="lista">${t.pj.map((p) => b('edPj', `Sacar a ${PJ(p)}`, { v: `${bd}|${p}`, c: 'ch' })).join('')}</div>`); }
       h.push(`<div class="lista">${U.edTodo ? '' : b('edTodo', 'Otras Naciones', { c: 'ch' })}${A ? b('control', `Pasar el control a ${W.controla(S, r) === 'S' ? 'los Pueblos Libres' : 'la Sombra'}`, { c: 'ch' }) : ''}</div>`);
     }
-    return panel('', 'Región', e(R.n), h.join(''), (U.edita ? b('noEdita', 'Terminé de corregir', { c: 'a gr' }) : b('edita', 'Corregir', { c: 'ch' })) + b('cerrarVer', 'Volver', { c: 'gr' }));
+    return panel('', 'Región', e(R.n), h.join(''), (U.edita ? b('noEdita', 'Listo', { c: 'a gr' }) : b('edita', 'Modificar', { c: 'ch' })) + b('cerrarVer', 'Volver', { c: 'gr' }));
   }
 
   // --- Ventanas ---
@@ -233,7 +242,7 @@
     instalar: () => vent('Instalar como app', `<div class="regla">${/iPhone|iPad/.test(navigator.userAgent) ? '<p>1. Abrí esta página en Safari.</p><p>2. Tocá Compartir.</p><p>3. Elegí «Agregar a inicio».</p>' : '<p>1. Abrí esta página en Chrome.</p><p>2. Tocá el menú ⋮.</p><p>3. Elegí «Instalar app» o «Agregar a la pantalla principal».</p>'}</div>`),
     marcadores: () => {
       const C = S.com, pasoN = (n) => `<div class="campo"><span class="esc1"><img src="img/naciones/${n}.webp" alt=""><span>${NN(n)}<br><button class="term" data-a="activa" data-v="${n}">${S.nac[n].activa ? 'Activa' : 'Pasiva'}</button></span></span><span class="cuenta"><button data-a="paso" data-v="${n}|1" ${S.nac[n].paso >= 3 ? 'disabled' : ''}>−</button><b style="min-width:6.2rem;font-size:1.05rem">${S.nac[n].paso ? `a ${pl(S.nac[n].paso, 'paso', 'pasos')}` : 'En Guerra'}</b><button data-a="paso" data-v="${n}|-1" ${S.nac[n].paso <= 0 ? 'disabled' : ''}>+</button></span></div>`;
-      return vent('Marcadores', `<p class="gris">La app los lleva sola. Tocá acá solo para corregir algo o por una carta tuya.</p><div class="dos"><div><h3>Comunidad</h3>${campo('Corrupción', cuenta('mk', 'corrupcion', C.corrupcion, 0, 12))}${W.enMordor(S) ? campo('Marca de Mordor', cuenta('mk', 'mordor', C.mordor, 0, 5)) : campo('Avance', cuenta('mk', 'avance', C.avance, 0, 12))}${campo('Está', b('oculta', C.oculta ? 'Oculta' : 'Descubierta', { c: 'ch' }))}${W.enMordor(S) ? '' : campo(`Figura en ${e(N(C.lugar))}`, b('lugarCom', 'Cambiar', { c: 'ch' }))}
+      return vent('Marcadores', `<p class="gris">La app los lleva sola. Tocá acá solo para modificar algo, por ejemplo por una carta tuya.</p><div class="dos"><div><h3>Comunidad</h3>${campo('Corrupción', cuenta('mk', 'corrupcion', C.corrupcion, 0, 12))}${W.enMordor(S) ? campo('Marca de Mordor', cuenta('mk', 'mordor', C.mordor, 0, 5)) : campo('Avance', cuenta('mk', 'avance', C.avance, 0, 12))}${campo('Está', b('oculta', C.oculta ? 'Oculta' : 'Descubierta', { c: 'ch' }))}${W.enMordor(S) ? '' : campo(`Figura en ${e(N(C.lugar))}`, b('lugarCom', 'Cambiar', { c: 'ch' }))}
         <h3>En la Comunidad</h3><div class="caras">${Object.keys(W.COMPANEROS).map((p) => `<button data-a="mkComp" data-v="${p}" ${W.donde(S, p) ? 'disabled' : ''} aria-label="${PJ(p)}" aria-pressed="${C.companeros.includes(p)}">${cara(p, C.companeros.includes(p) ? '' : 'no')}</button>`).join('')}</div>
         <h3>Anillos Élficos</h3>${campo('Tuyos', cuenta('mk', 'anPl', S.anillos.pl, 0, 3))}${campo('De la Sombra', cuenta('mk', 'anS', S.anillos.s, 0, 3))}<h3>Dados</h3>${campo('Te quedan', cuenta('mk', 'quedan', S.pl.quedan, 0, 6))}${campo('En la Casilla de Búsqueda', cuenta('mk', 'caza', S.caza, 0, 12))}</div>
         <div><h3>Política</h3>${[...W.LIBRES, ...W.OSCURAS].map(pasoN).join('')}<h3>Cartas de la Sombra</h3><p>${pl(S.mano.length, 'carta', 'cartas')} en la mano.</p>${S.mesa.length ? `<p>Sobre la mesa:</p>${S.mesa.map((c) => campo(`<button class="term" data-a="lupa" data-v="img/cartas/${c}.webp">${e(W.CARTAS[c].n)}</button>`, b('sacarMesa', 'Descartar', { v: c, c: 'ch' }))).join('')}` : ''}</div></div>`);
@@ -258,7 +267,7 @@
     if (S.ganador && !U.verFin) { U.p = W.pendiente(S); final(); return modal(); }
     if (!$('mapa')) { app.innerHTML = `<main class="mesa"><header class="banda" id="banda"></header><div class="tira" id="tira"></div><div class="plano" id="plano"><img class="tab" id="tab" src="${W.TABLERO.img}" alt="" draggable="false" style="width:${AN}px;height:${AL}px"><svg class="mapa" id="mapa" role="img" aria-label="Mapa">${DIB.fijo()}<g id="vivo" class="vivo"></g></svg><div class="lupas"><button data-a="zoom" data-v="1.4" aria-label="Acercar">+</button><button data-a="zoom" data-v=".714" aria-label="Alejar">−</button><button data-a="todo" aria-label="Ver todo">⤢</button></div></div><section class="panel" id="panel"></section></main>`; gestos(); vista = null; focoAnt = ''; }
     const p = W.pendiente(S); U.comRegs = null; U.p = p;
-    const mod = U.m, pan = U.ver ? verRegion(U.ver) : mod ? panel('lib', mod.cap, e(mod.t), `<p class="paso">${e(mod.p)}</p>${mod.extra ? mod.extra() : ''}`, `${mod.pie ? mod.pie() : ''}${b('volver', 'Cancelar', { c: 'ch' })}`) : PAN[p.tipo](p);
+    const mod = U.m, pan = U.ver ? verRegion(U.ver) : mod ? panel('lib', mod.cap, e(mod.t), `<p class="paso">${e(mod.p)}</p>${mod.extra ? mod.extra() : ''}`, `${mod.pie ? mod.pie() : ''}${mod.fin ? '' : b('volver', 'Cancelar', { c: 'ch' })}`) : PAN[p.tipo](p);
     $('banda').innerHTML = `<h1>Turno ${S.turno || 1} · Estrategia ${W.nombreEstrategia(S) === 'Militar' ? 'Militar' : 'de Corrupción'}</h1><button class="bt" data-a="deshacer" ${hist.length ? '' : 'disabled'}>Deshacer</button><button class="bt" data-a="abrir" data-v="registro">Registro</button><button class="bt" data-a="abrir" data-v="reglas">Reglas</button><button class="bt" data-a="abrir" data-v="menu">Menú</button>`;
     const C = S.com, nac = (n) => `<span class="${S.nac[n].paso === 0 ? 'gue' : S.nac[n].activa ? '' : 'pas'}" title="${NN(n)}"><img src="img/naciones/${n}.webp" decoding="sync" alt="${NN(n)}"><i>${S.nac[n].paso || '⚔'}</i></span>`;
     $('tira').innerHTML = `<div class="chip"><b class="s">${W.pv(S, 'S')}</b><small>de 10<br>Sombra</small><b class="l">${W.pv(S, 'PL')}</b><small>de 4<br>vos</small></div>
@@ -266,7 +275,7 @@
       <button class="chip" data-a="irCom"><b>${W.enMordor(S) ? C.mordor : C.avance}</b><small>${W.enMordor(S) ? 'de 5<br>en Mordor' : `Avance<br>${e(N(C.lugar))}${C.oculta ? '' : ' · Descubierta'}`}</small></button>
       <button class="chip nacs" data-a="abrir" data-v="marcadores">${[...W.LIBRES, ...W.OSCURAS].map(nac).join('')}</button>
       <div class="chip"><small>Anillos</small><b class="l">${S.anillos.pl}</b><b class="s">${S.anillos.s}</b></div>
-      <div class="chip dd">${S.dados.length ? S.dados.map((d) => dado(d.c, { u: d.usado })).join('') : '<small>La Sombra<br>no tiró</small>'}${dado('O')}<b class="s">${S.caza}</b></div>`;
+      <div class="chip dd">${S.dados.length ? S.dados.map((d) => dado(d.c, { u: d.usado })).join('') : '<small>La Sombra<br>no tiró</small>'}<i class="barra" aria-hidden="true">/</i>${dado('O')}<b class="s" title="Dados en la Casilla de Búsqueda">${S.caza}</b></div>`;
     const el = $('panel'), mismo = el.dataset.k === claveP(p), y = el.scrollTop; el.className = 'panel ' + pan.c; el.innerHTML = pan.h; el.dataset.k = claveP(p); el.scrollTop = mismo ? y : 0;
     const M = marcas(p); $('vivo').innerHTML = DIB.vivo(S, M);
     const op = new Set(M.opciones || []); $('mapa').classList.toggle('no', !!(U.m && op.size)); document.querySelectorAll('.celda').forEach((c) => c.classList.toggle('opc', op.has(c.dataset.r)));
@@ -278,7 +287,7 @@
   const modal = () => { const m = $('modal'); m.hidden = !U.modal; const c = m.querySelector('.cuerpo'), y = c ? c.scrollTop : 0, k = U.modal && U.modal.join(); m.innerHTML = U.modal ? MOD[U.modal[0]]() : ''; const d = m.querySelector('.cuerpo'); if (d && m.dataset.k === k) d.scrollTop = y; m.dataset.k = k || ''; };
   function portada() {
     const g = leer();
-    $('app').innerHTML = `<main class="portada"><div class="arte" style="background-image:url(img/arte/portada.webp)"></div><div class="txt"><h1>La Guerra del Anillo</h1><p style="font-size:1.35rem">Queller conduce a la Sombra. Vos, a los Pueblos Libres.</p><div class="lista">${g ? b('continuar', `Seguir en el turno ${g.S.turno || 1}`, { c: 'p' }) : ''}${g && !U.f.seguro ? b('seguro', 'Nueva partida') : b('nueva', g ? 'Sí, empezar de cero' : 'Nueva partida', { c: g ? '' : 'p', s: g ? 'se pierde la partida guardada' : '' })}${b('importar', 'Cargar una copia')}${instalada() ? '' : b('instalar', 'Instalar como app')}</div></div></main>`;
+    $('app').innerHTML = `<main class="portada"><div class="arte" style="background-image:url(img/arte/portada.webp)"></div><div class="txt"><h1>La Guerra del Anillo</h1><p class="sub">En solitario contra el bot Queller</p><p style="font-size:1.25rem">El bot conduce a la Sombra. Vos, a los Pueblos Libres.</p><div class="lista">${g ? b('continuar', `Seguir en el turno ${g.S.turno || 1}`, { c: 'p' }) : ''}${g && !U.f.seguro ? b('seguro', 'Nueva partida') : b('nueva', g ? 'Sí, empezar de cero' : 'Nueva partida', { c: g ? '' : 'p', s: g ? 'se pierde la partida guardada' : '' })}${b('importar', 'Cargar una copia')}${instalada() ? '' : b('instalar', 'Instalar como app')}</div></div></main>`;
   }
   function final() {
     const s = S.ganador.bando === 'S';
@@ -350,7 +359,7 @@
     pol: (n) => accion('politica', { nacion: n }), pasar: () => hacer(() => W.accionPL(S, 'pasar')), anillo: () => { U.f = {}; A.abrir('anillo'); }, anD: (i) => { U.f.i = +i; dibujar(); }, anC: (c) => { const i = U.f.i || 0; hacer(() => W.anilloPL(S, i, c)); },
     sig: (k) => { const M = S.accionPL.movidos, f = (o) => hacer(() => W.seguirAccionPL(S, o)); if (k === 'ejercito') modoMover(f, { no: M }); if (k === 'alistar') modoAlistar(f, { no: [S.accionPL.ya], sinElite: true }); if (k === 'moverComp') modoComp(f, { no: M }); },
     finAcc: () => hacer(() => W.finAccionPL(S)),
-    lib: (k) => { const cap = 'Tu carta'; if (k === 'mover') modoMover((o) => hacer(() => W.moverLibre(S, 'PL', o.de, o.a, o.t)), { libre: true, cap }); if (k === 'atacar') modoAtacar((o) => hacer(() => W.seguirAccionPL(S, { ataca: o })), { cap }); if (k === 'separar') modoSeparar((o) => hacer(() => W.separar(S, o.ids, o.a)), { cap }); },
+    lib: (k) => { const cap = 'Tu carta'; if (k === 'reclutar') modoReclutarCarta(); if (k === 'region') modo({ cap, t: 'Modificar una región', p: 'Tocá la región donde cambió algo.', regs: () => Object.keys(W.VECINAS), tap: (r) => { U.m = null; U.ver = r; U.edita = true; U.edTodo = false; dibujar(); } }); if (k === 'mover') modoMover((o) => hacer(() => W.moverLibre(S, 'PL', o.de, o.a, o.t)), { libre: true, cap }); if (k === 'atacar') modoAtacar((o) => hacer(() => W.seguirAccionPL(S, { ataca: o })), { cap }); if (k === 'separar') modoSeparar((o) => hacer(() => W.separar(S, o.ids, o.a)), { cap }); },
     sel: (v) => { const [k, d] = v.split('|'); cambiarSel(k, +d); dibujar(); }, selPj: (p) => { U.sel.t.pj = alternar(U.sel.t.pj, p); dibujar(); }, id: (p) => { U.ids = alternar(U.ids, p); dibujar(); },
     hecho: () => { const p = U.p; hacer(() => W.confirmar(S, p)); }, resp: (v) => { const p = U.p; hacer(() => W.responder(S, p.k, v === '1')); },
     corr: (v) => { U.f.corr += +v.split('|')[1]; dibujar(); }, elim: (p) => { U.f.elim = alternar(U.f.elim, p); dibujar(); }, desc: () => { U.f.desc = !U.f.desc; U.f.lugar = null; dibujar(); }, quieta: () => { U.f.quieta = !U.f.quieta; dibujar(); },
@@ -363,7 +372,7 @@
     ret: () => { U.f.ret = true; dibujar(); enfocar([S.batalla.a, ...U.p.retiradas]); }, noRet: () => { U.f.ret = false; dibujar(); },
     bat: (v) => { const p = U.p, t = v === 'avanzo' ? sel() : null; if (t && !W.nU(t)) return avisar('Para avanzar tiene que ir al menos una unidad.'); return hacer(() => W.confirmarBatalla(S, p, { carta: v === 'carta', respuesta: v, sigue: v === 'sigo', t })); },
     mk: (v) => { const [k, d] = v.split('|'); hacer(() => { pasoMk[k](+d); W.cambio(S, 'comunidad'); }, true); }, oculta: () => hacer(() => { S.com.oculta = !S.com.oculta; }, true), mkComp: (p) => hacer(() => { S.com.companeros = Object.keys(W.COMPANEROS).filter((q) => (q === p ? !S.com.companeros.includes(p) : S.com.companeros.includes(q))); }, true),
-    lugarCom: () => { U.modal = null; modo({ cap: 'Corregir', t: '¿Dónde está la Comunidad?', p: 'Tocá su región.', regs: () => Object.keys(W.VECINAS), tap: (r) => hacer(() => { S.com.lugar = r; W.cambio(S, 'comunidad'); }) }); },
+    lugarCom: () => { U.modal = null; modo({ cap: 'Modificar', t: '¿Dónde está la Comunidad?', p: 'Tocá su región.', regs: () => Object.keys(W.VECINAS), tap: (r) => hacer(() => { S.com.lugar = r; W.cambio(S, 'comunidad'); }) }); },
     paso: (v) => { const [n, d] = v.split('|'); hacer(() => { S.nac[n].paso += +d; W.cambio(S, 'tablero'); }, true); }, activa: (n) => hacer(() => { S.nac[n].activa = !S.nac[n].activa; }, true), sacarMesa: (c) => hacer(() => W.quitarDeMesa(S, c), true),
     exportar: () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' })); a.download = `queller-tablero-turno-${S.turno}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); },
     importar: () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.onchange = async () => { try { const n = JSON.parse(await i.files[0].text()); if (n.v !== 2 || !n.mapa) throw new Error(); W.pendiente(n); if (S) hist.push(JSON.stringify(S)); S = n; U = limpio(); guardar(); dibujar(); } catch (x) { avisar('Ese archivo no es una partida de esta app.'); } }; i.click(); },

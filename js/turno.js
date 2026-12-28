@@ -244,6 +244,13 @@
     } else { if (!W.tropaEn(S, r, b)) throw new Error('No hay nada que sacar'); W.eliminar(S, r, b, t); W.normalizar(S); }
     W.cambio(S, 'tablero');
   };
+  // Reclutar por una carta propia: no hace falta que la Nación esté En Guerra y vale en un asedio. Solo figuras de los refuerzos.
+  W.puedeCartaEn = (S, r) => (W.sitiados(S, r, 'PL') || !W.hayUnidades(S, r, 'S')) && !(W.asentamiento(r) && W.controla(S, r) === 'S');
+  W.reclutarCarta = function (S, { r, n, k }) {
+    if (!W.puedeCartaEn(S, r)) throw new Error('Ahí hay un ejército enemigo o el Asentamiento es de la Sombra');
+    if (S.ref[n][k] < 1) throw new Error('No quedan refuerzos de ese tipo');
+    W.editar(S, 'PL', r, k, 1, n); W.anotar(S, `Tu carta: entra 1 ${{ reg: 'Regular', eli: 'Élite', lid: 'Líder' }[k]} ${W.deNacion[n]} en ${N(r)}.`);
+  };
   W.moverLibre = function (S, b, de, a, t) {
     if (W.nU(t) && !W.puedePasar(S, a, b)) throw new Error('Hay un ejército enemigo en esa región');
     if (W.unidadesEn(S, a, b) + W.nU(t) > 10) throw new Error('No entran más de 10 unidades por región');

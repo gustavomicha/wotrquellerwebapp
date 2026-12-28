@@ -1,7 +1,7 @@
 {
   "name": "Queller · Tablero",
   "short_name": "Queller Tablero",
-  "description": "La Sombra juega sola: la app conoce el tablero y decide cada movimiento.",
+  "description": "La Guerra del Anillo en solitario contra el bot Queller: la app conoce el tablero y decide todo lo de la Sombra.",
   "id": "./queller-tablero", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "any", "lang": "es",
   "background_color": "#2a110a", "theme_color": "#3d1a10",
   "icons": [

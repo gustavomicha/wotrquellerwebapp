@@ -74,3 +74,9 @@ test('con una Voluntad del Oeste guarda el dado de Alistar y al final entra el S
 test('un dado de Personaje juega una carta de Personaje aunque la estrategia sea Militar', () => { const S = nueva((q) => { dados(q, 'C'); }); for (const id of Object.keys(W.CARTAS)) if (id[0] === 'P') { S.mano = [id]; const d = W.ORDENES.cartaPersonaje.puede(ctx(S, 'C')); if (d) { ok(W.ORDENES.cartaPersonaje.texto(ctx(S, 'C'), d).t); return; } } ok(false, 'ninguna carta de Personaje jugable'); });
 test('descartar un dado sin uso: conserva los que prefiere su estrategia', () => { const S = nueva((q) => { dados(q, 'CA'); q.estrategia = 'M'; }); const x = ctx(S), d = W.ORDENES.descartarDado.puede(x); eq(S.dados[d.descarta].c, 'C'); ok(W.ORDENES.descartarDado.texto(x, d).t); W.ORDENES.descartarDado.hacer(S, d); eq(S.dados[0].usado, true); x.reserva = 1; const r = W.ORDENES.descartarReservado.puede(x); W.ORDENES.descartarReservado.hacer(S, r); eq(S.dados[1].usado, true); });
 test('mover no modifica la tropa que recibe', () => { const S = nueva((q) => guerra(q)); const t = S.mapa.bree.PL; W.mover(S, 'PL', 'bree', 'gamos', t); ok(W.hayUnidades(S, 'gamos', 'PL')); ok(!W.hayUnidades(S, 'bree', 'PL')); });
+test('una carta propia recluta aunque la Nación no esté En Guerra, solo de los refuerzos', () => {
+  const S = nueva(), q = S.ref.rohan.reg, a = W.tropaEn(S, 'edoras', 'PL').u.rohan[0]; W.reclutarCarta(S, { r: 'edoras', n: 'rohan', k: 'reg' });
+  eq(S.ref.rohan.reg, q - 1); eq(W.tropaEn(S, 'edoras', 'PL').u.rohan[0], a + 1);
+  S.ref.rohan.eli = 0; S.muertos.rohan.eli = 2; tira(() => W.reclutarCarta(S, { r: 'edoras', n: 'rohan', k: 'eli' }), /refuerzos/); eq(S.muertos.rohan.eli, 2);
+  tira(() => W.reclutarCarta(S, { r: 'orthanc', n: 'rohan', k: 'reg' }), /Sombra/);
+});
