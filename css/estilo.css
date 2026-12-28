@@ -107,3 +107,7 @@ img { display: block; -webkit-user-drag: none; }
 }
 @media (max-width: 600px) { .acc, .dos { grid-template-columns: 1fr 1fr; } .dos { grid-template-columns: 1fr; } .banda { flex-wrap: wrap; } .banda h1 { flex-basis: 100%; } }
 @media (prefers-reduced-motion: reduce) { .aro { animation: none; } }
+.enMesa { display: flex; align-items: center; gap: .5rem; margin-right: auto; padding-top: .15rem; padding-bottom: .15rem; flex: none; } .enMesa img { height: 2.3rem; border-radius: .2rem; box-shadow: 0 0 0 1px #0009; } .enMesa img + img { margin-left: -1rem; } .enMesa b { font-size: 1.3rem; } .enMesa small { font-size: .85rem; line-height: 1.05; text-align: left; }
+.dd.muchos { gap: .12rem; padding: .1rem .35rem; } .dd.muchos .dado { width: 1.95rem; height: 1.95rem; } .dd.muchos .barra { margin: 0 .1rem; }
+.cartaMesa { display: flex; gap: .8rem; align-items: flex-start; padding: .5rem 0 .8rem; border-bottom: 1px solid var(--linea); } .cartaMesa button:first-child { flex: none; } .cartaMesa .carta { width: 7.5rem; } .cartaMesa h3 { margin-top: 0; }
+@media (orientation: portrait) { .banda { gap: .3rem; padding-left: .6rem; padding-right: .6rem; } .banda h1 { font-size: 1.05rem; min-width: 0; } .bt { padding: .35rem .5rem; } .enMesa { gap: .35rem; } .mesa > * { min-width: 0; } }
