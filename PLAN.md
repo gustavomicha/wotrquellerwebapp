@@ -56,6 +56,5 @@ Quedan como datos de la mesa: bSigue (¿seguís atacando?), bCartaPL (¿jugaste 
 Cambios locales sin commit: regiones que puede moverse un Compañero al separarse (`W.NIVEL`, `W.alcanceSeparar`). Copiarlos a la v2.
 
 ## Estado (2026-12-27)
-Etapas 1 a 7 hechas y publicadas el 2026-12-28 en GitHub Pages (`wotrquellerwebapp`). El mapa usa la imagen del tablero del mod
-(pedido del usuario; antes era un esquema propio y no le gustó). Dados, fichas e ícono son dibujos propios y las cartas se
-muestran por nombre con instrucciones mías.
+Etapas 1 a 7 hechas y sin publicar: el 2026-12-28 el usuario frenó la publicación por el arte (repo `wotrquellerwebapp` privado, sin página). El mapa usa la imagen del tablero del mod
+(pedido del usuario; antes era un esquema propio y no le gustó). El arte es el mismo de la v1, incluidos los escaneos de las cartas.
