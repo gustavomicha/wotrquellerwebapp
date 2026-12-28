@@ -8,7 +8,7 @@ otra app directamente. Lo que vos elijas. Pero la idea es que el usuario no teng
 - Se parte de una copia del motor, cartas, imágenes y estética de la v1.
 - OJO: en GitHub Pages las dos comparten origen. Usar otra clave de `localStorage` (`CLAVE`) y otro nombre de caché en
   `sw.js` (`wotr-v1` → `wotr2-…`), y no borrar cachés ajenas. Otro nombre e ícono en el manifiesto.
-- No publicar ni crear repo hasta que el usuario lo pida. Probar primero en local.
+- Probar primero en local y publicar cambios solo cuando el usuario lo pida.
 - Siguen vigentes: solo juego básico, castellano de Devir, tablet Android, un toque = zoom en cartas, la app solo tira los
   Dados de Acción de la Sombra (Búsqueda, losetas y combate en la mesa), commits sin coautoría de Claude.
 
@@ -56,6 +56,6 @@ Quedan como datos de la mesa: bSigue (¿seguís atacando?), bCartaPL (¿jugaste 
 Cambios locales sin commit: regiones que puede moverse un Compañero al separarse (`W.NIVEL`, `W.alcanceSeparar`). Copiarlos a la v2.
 
 ## Estado (2026-12-27)
-Etapas 1 a 7 hechas y servidas en la red local; sin publicar. El mapa usa la imagen del tablero del mod
+Etapas 1 a 7 hechas y publicadas el 2026-12-28 en GitHub Pages (`wotrquellerwebapp`). El mapa usa la imagen del tablero del mod
 (pedido del usuario; antes era un esquema propio y no le gustó). Dados, fichas e ícono son dibujos propios y las cartas se
 muestran por nombre con instrucciones mías.

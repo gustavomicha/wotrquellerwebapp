@@ -3,6 +3,7 @@
 App para jugar a La Guerra del Anillo (2.ª edición, juego básico) contra el bot Queller. Conoce el tablero: decide todo lo de la
 Sombra y vos solo cargás lo que pasa en la mesa. Es otra app que la v1 (`C:\dev\WotRapp`): no comparten partidas ni archivos.
 
+- **Publicada:** <https://gustavomicha.github.io/wotrquellerwebapp/> (en Chrome, «Instalar como app»).
 - **Abrir en la red de casa:** `python tools/servir.py 8001`. En la PC, <http://localhost:8001>; en la tablet, la IP de la PC y `:8001`.
 - **Reglas:** `node --test tests/reglas.test.js`
 - **Partidas simuladas:** `sh tests/simular.sh 40` (5 grupos a la vez).
@@ -11,7 +12,7 @@ Sombra y vos solo cargás lo que pasa en la mesa. Es otra app que la v1 (`C:\dev
 
 El mapa es la imagen del tablero del mod de Tabletop Simulator que eligió el usuario (`img/tablero.webp`), con el contorno real de cada
 región (`js/plano.js`). Se regenera con `python tools/tablero.py <imagen>`, que también compara las fronteras con `js/mapa.js`.
-Los dados, las fichas y el ícono son dibujos propios. **La imagen tiene derechos de autor: decidir qué hacer con ella antes de publicar.**
+Los dados, las fichas y el ícono son dibujos propios. La imagen del tablero tiene derechos de autor de sus dueños.
 
 | Archivo | Qué tiene |
 |---|---|
