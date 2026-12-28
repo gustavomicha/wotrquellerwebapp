@@ -28,3 +28,6 @@ for n, r in (('control_l', (69, 707, 115, 753)), ('control_s', (151, 707, 197, 7
     x = p.get_pixmap(dpi=600, clip=pymupdf.Rect(*r)); i = Image.frombytes('RGB', (x.width, x.height), x.samples)
     t = i.width; q = Image.new('L', (t, t)); l = t * 0.655; ImageDraw.Draw(q).rounded_rectangle(((t - l) / 2, (t - l) / 2, (t + l) / 2, (t + l) / 2), t * 0.055, fill=255)
     i.putalpha(q.rotate(45, Image.BICUBIC)); i.resize((144, 144), Image.LANCZOS).save(R / 'marcas' / f'{n}.webp', quality=90)
+# El escudo de los Elfos de la v1 salía de Rivendel, justo sobre el pliegue del tablero: uso el de Puertos Grises.
+t = Image.open(R / 'tablero.webp').convert('RGB'); x, y, h = 393, 720, 21
+t.crop((x - h, y - h, x + h, y + h)).resize((128, 128), Image.LANCZOS).save(R / 'naciones' / 'elfos.webp', quality=92)

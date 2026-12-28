@@ -305,12 +305,15 @@
   const modal = () => { const m = $('modal'); m.hidden = !U.modal; const c = m.querySelector('.cuerpo'), y = c ? c.scrollTop : 0, k = U.modal && U.modal.join(); m.innerHTML = U.modal ? MOD[U.modal[0]]() : ''; const d = m.querySelector('.cuerpo'); if (d && m.dataset.k === k) d.scrollTop = y; m.dataset.k = k || ''; };
   function portada() {
     const g = leer();
-    $('app').innerHTML = `<main class="portada"><div class="arte" style="background-image:url(img/arte/portada.webp)"></div><div class="txt"><h1>La Guerra del Anillo</h1><p class="sub">Modo solitario contra el bot Queller</p><div class="lista">${g ? b('continuar', `Seguir en el turno ${g.S.turno || 1}`, { c: 'p' }) : ''}${g && !U.f.seguro ? b('seguro', 'Nueva partida') : b('nueva', g ? 'Sí, empezar de cero' : 'Nueva partida', { c: g ? '' : 'p', s: g ? 'se pierde la partida guardada' : '' })}${b('importar', 'Cargar una copia')}${instalada() ? '' : b('instalar', 'Instalar como app')}</div></div></main>`;
+    $('app').innerHTML = `<main class="portada"><div class="arte" style="background-image:url(img/arte/portada.webp)"></div><div class="txt"><h1>La Guerra del Anillo</h1><p class="sub">Modo solitario contra el bot Queller</p><p class="girar">Girá la tablet: se juega mejor en horizontal.</p><div class="lista">${g ? b('continuar', `Seguir en el turno ${g.S.turno || 1}`, { c: 'p' }) : ''}${g && !U.f.seguro ? b('seguro', 'Nueva partida') : b('nueva', g ? 'Sí, empezar de cero' : 'Nueva partida', { c: g ? '' : 'p', s: g ? 'se pierde la partida guardada' : '' })}${b('importar', 'Cargar una copia')}${instalada() ? '' : b('instalar', 'Instalar como app')}</div></div></main>`;
   }
   function final() {
     const s = S.ganador.bando === 'S';
     $('app').innerHTML = `<main class="portada"><div class="arte" style="background-image:url(img/arte/${s ? 'rey_brujo' : 'gandalf'}.webp)"></div><div class="txt"><h1>${s ? 'La Sombra cubre la Tierra Media' : 'Los Pueblos Libres triunfan'}</h1><p style="font-size:1.35rem">En el turno ${S.turno}, ${e(S.ganador.motivo)}.</p><div class="lista">${b('nueva', 'Nueva partida', { c: 'p' })}${b('verFin', 'Ver el tablero')}${b('abrir', 'Registro', { v: 'registro' })}${b('deshacer', 'Deshacer')}</div></div></main>`;
   }
+
+  const vertical = matchMedia('(orientation: portrait)'), avisarGiro = () => { if (vertical.matches && $('mapa')) avisar('Se juega mejor en horizontal: girá la tablet.'); };
+  vertical.addEventListener('change', avisarGiro);
 
   // --- Mover y ampliar el mapa ---
   const caja = () => { const r = $('plano').getBoundingClientRect(); return [r.width || 1, r.height || 1, r]; };
@@ -353,7 +356,7 @@
   const ajustar = (bd, d) => { S.ajustePV = S.ajustePV || { S: 0, PL: 0 }; S.ajustePV[bd] += d; W.anotar(S, `Modificaste los Puntos de Victoria ${bd === 'S' ? 'de la Sombra' : 'de los Pueblos Libres'}: ${W.pv(S, bd)}.`); W.cambio(S, 'tablero'); };
   const pasoMk = { pvS: (d) => ajustar('S', d), pvPL: (d) => ajustar('PL', d), corrupcion: (d) => W.corrupcion(S, d), avance: (d) => { S.com.avance += d; }, mordor: (d) => W.pasoMordor(S, d), anPl: (d) => { S.anillos.pl += d; }, anS: (d) => { S.anillos.s += d; }, quedan: (d) => { S.pl.quedan += d; S.pl.dados = null; S.pl.voluntad = null; S.pl.salteo = S.turno; W.cambio(S, 'dadosPL'); }, caza: (d) => { S.caza += d; } };
   const A = {
-    nueva: () => { S = W.nuevaPartida(); hist = []; U = limpio(); guardar(); dibujar(); }, continuar: () => { const g = leer(); if (g) { S = g.S; hist = g.hist || []; } U = limpio(); dibujar(); }, inicio: () => { S = null; U = limpio(); dibujar(); },
+    nueva: () => { S = W.nuevaPartida(); hist = []; U = limpio(); guardar(); dibujar(); avisarGiro(); }, continuar: () => { const g = leer(); if (g) { S = g.S; hist = g.hist || []; } U = limpio(); dibujar(); avisarGiro(); }, inicio: () => { S = null; U = limpio(); dibujar(); },
     seguro: () => { U.f.seguro = true; dibujar(); }, deshacer: () => { if (!hist.length) return; S = JSON.parse(hist.pop()); U = limpio(); guardar(); dibujar(); },
     abrir: (v) => { U.modal = [v]; if (v !== 'menu' || !U.m) U.f.seguro = false; dibujar(); }, cerrar: () => { U.modal = U.modal && U.modal[0] === 'lupa' && U.modal[2] ? [U.modal[2]] : null; dibujar(); }, lupa: (v) => { U.modal = ['lupa', v, U.modal && U.modal[0]]; dibujar(); }, verFin: () => { U.verFin = true; dibujar(); }, regla: (v) => { U.modal = ['regla', v]; dibujar(); },
     volver: () => { const c = U.f; U = limpio(); U.f = c; dibujar(); }, atrasModo: () => U.m.atras(), hechoModo: (v) => U.m.hecho(v),
