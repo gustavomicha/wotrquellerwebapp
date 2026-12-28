@@ -117,6 +117,8 @@ self.ARCHIVOS = [
 "img/marcas/anillo_s.webp",
 "img/marcas/avance.webp",
 "img/marcas/avance_desc.webp",
+"img/marcas/control_l.webp",
+"img/marcas/control_s.webp",
 "img/marcas/corrupcion.webp",
 "img/marcas/elfos_a.webp",
 "img/marcas/elfos_p.webp",

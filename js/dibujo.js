@@ -54,7 +54,7 @@
   D.fijo = () => `<g id="celdas">${Object.keys(W.CELDAS).map((r) => `<path class="celda" data-r="${r}" d="${W.CELDAS[r]}"/>`).join('')}</g><g>${Object.keys(D.PISTAS).map((k) => { const [x, y, w, h] = D.PISTAS[k]; return `<rect class="pista" data-r="@${k}" x="${x}" y="${y}" width="${w}" height="${h}" rx="5"/>`; }).join('')}</g>`;
   const bandera = (r, S) => { // solo si lo tiene quien no lo tenía al empezar
     const A = W.asentamiento(r), q = W.BANDERA[r]; if (!A || !q || W.controla(S, r) === A.bando) return '';
-return `<g transform="translate(${q[0]} ${q[1]})"><image href="img/dados/${A.bando === 'PL' ? 'S_O' : 'L_W'}.webp" x="-17" y="-17" width="34" height="34"/><rect x="-17" y="-17" width="34" height="34" rx="5" fill="none" stroke="#fff" stroke-width="3"/></g>`;
+return `<g transform="translate(${q[0]} ${q[1]})"><image href="img/marcas/${A.bando === 'PL' ? 'control_s' : 'control_l'}.webp" x="-29" y="-29" width="58" height="58"/></g>`;
   };
 
   // --- Fichas ---

@@ -1,5 +1,5 @@
 """Saca las fichas de los marcadores (img/marcas) y las cartas de Personaje (img/personajes).
-Uso: python tools/marcadores.py <carpeta Mods/Images del Tabletop Simulator> <img/personajes de la v1>   (necesita Pillow)"""
+Uso: python tools/marcadores.py <carpeta Mods/Images del Tabletop Simulator> <img/personajes de la v1> <reglamento EN en PDF>   (necesita Pillow y PyMuPDF)"""
 import sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageEnhance
@@ -21,3 +21,10 @@ for j, k in enumerate('gimli trancos pippin legolas boromir merry aragorn gandal
 i = Image.open(R / 'arte' / 'portadores.webp').convert('RGB').crop((20, 500, 390, 870)).resize((384, 384), Image.LANCZOS)
 i = ImageEnhance.Contrast(ImageEnhance.Brightness(i).enhance(1.75)).enhance(1.12); m = Image.new('L', i.size); ImageDraw.Draw(m).ellipse((2, 2, 382, 382), fill=255); i.putalpha(m)
 i.resize((128, 128), Image.LANCZOS).save(R / 'fichas' / 'portadores.webp', quality=88)
+# Marcadores de control de Asentamiento: el mod no los trae, salen de la lista de componentes del reglamento (pág. 6).
+import pymupdf
+p = pymupdf.open(sys.argv[3])[5]
+for n, r in (('control_l', (69, 707, 115, 753)), ('control_s', (151, 707, 197, 753))):
+    x = p.get_pixmap(dpi=600, clip=pymupdf.Rect(*r)); i = Image.frombytes('RGB', (x.width, x.height), x.samples)
+    t = i.width; q = Image.new('L', (t, t)); l = t * 0.655; ImageDraw.Draw(q).rounded_rectangle(((t - l) / 2, (t - l) / 2, (t + l) / 2, (t + l) / 2), t * 0.055, fill=255)
+    i.putalpha(q.rotate(45, Image.BICUBIC)); i.resize((144, 144), Image.LANCZOS).save(R / 'marcas' / f'{n}.webp', quality=90)
