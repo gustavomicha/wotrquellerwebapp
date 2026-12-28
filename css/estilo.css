@@ -111,4 +111,4 @@ img { display: block; -webkit-user-drag: none; }
 .dd.muchos { gap: .12rem; padding: .1rem .35rem; } .dd.muchos .dado { width: 1.95rem; height: 1.95rem; } .dd.muchos .barra { margin: 0 .1rem; }
 .cartaMesa { display: flex; gap: .8rem; align-items: flex-start; padding: .5rem 0 .8rem; border-bottom: 1px solid var(--linea); } .cartaMesa button:first-child { flex: none; } .cartaMesa .carta { width: 7.5rem; } .cartaMesa h3 { margin-top: 0; }
 @media (orientation: portrait) { .banda { gap: .3rem; padding-left: .6rem; padding-right: .6rem; } .banda h1 { font-size: 1.05rem; min-width: 0; } .bt { padding: .35rem .5rem; } .enMesa { gap: .35rem; } .mesa > * { min-width: 0; } }
-.girar { display: none; } @media (orientation: portrait) { .girar { display: block; border-left: .25rem solid var(--rojo); padding: .4rem .8rem; background: #fff8; font-size: 1.15rem; } }
+.girar { display: none; } @media (orientation: portrait) { .girar { display: block; border-left: .25rem solid #d9a92f; padding: .4rem .8rem; background: #0005; color: #f6efdd; font-size: 1.15rem; } }
