@@ -87,3 +87,10 @@ test('el Guía es siempre del Nivel más alto; si empatan se elige, y sin nadie 
 test('los Puntos de Victoria se pueden ajustar a mano sin perder la cuenta', () => {
   const S = nueva(); W.capturar(S, 'edoras', 'S'); eq(W.pv(S, 'S'), 1); S.ajustePV = { S: 2, PL: 0 }; eq(W.pv(S, 'S'), 3); W.capturar(S, 'lorien', 'S'); eq(W.pv(S, 'S'), 5); eq(W.pv(S, 'PL'), 0);
 });
+test('un Compañero se puede colocar en cualquier región, desde la Comunidad, el mapa o afuera', () => {
+  const S = nueva(); W.colocarCompanero(S, 'gimli', 'erebor'); ok(!S.com.companeros.includes('gimli')); eq(W.donde(S, 'gimli'), 'erebor'); ok(S.nac.enanos.activa);
+  W.colocarCompanero(S, 'gimli', 'edoras'); eq(W.donde(S, 'gimli'), 'edoras'); ok(!W.tropaEn(S, 'erebor', 'PL').pj.includes('gimli')); ok(!S.nac.rohan.activa); tira(() => W.colocarCompanero(S, 'gimli', 'edoras'), /ya está/);
+  W.editar(S, 'PL', 'edoras', 'gimli', -1); eq(W.donde(S, 'gimli'), null); W.colocarCompanero(S, 'gimli', 'lorien'); eq(W.donde(S, 'gimli'), 'lorien');
+  S.pl.caidos = ['aragorn']; W.quitarCompanero(S, 'trancos'); ok(W.listaCompaneros(S).includes('aragorn')); tira(() => W.colocarCompanero(S, 'trancos', 'lorien'), /en juego/); W.colocarCompanero(S, 'aragorn', 'minastirith'); ok(S.pl.aragorn); W.editar(S, 'PL', 'minastirith', 'aragorn', -1); ok(!S.pl.aragorn);
+  ok(!/undefined|null/.test(JSON.stringify(S.registro)));
+});

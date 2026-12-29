@@ -251,6 +251,20 @@
     if (S.ref[n][k] < 1) throw new Error('No quedan refuerzos de ese tipo');
     W.editar(S, 'PL', r, k, 1, n); W.anotar(S, `Tu carta: entra 1 ${{ reg: 'Regular', eli: 'Élite', lid: 'Líder' }[k]} ${W.deNacion[n]} en ${N(r)}.`);
   };
+  // Compañeros que el jugador puede poner a mano. Aragorn y Gandalf el Blanco ocupan el lugar de Trancos y Gandalf el Gris.
+  W.listaCompaneros = (S) => { const c = S.pl.caidos || []; return Object.keys(W.COMPANEROS).map((p) => (p === 'trancos' && c.includes('aragorn') ? 'aragorn' : p === 'gandalf' && c.includes('gandalfB') ? 'gandalfB' : p)); };
+  // Pone a un Compañero en cualquier región, venga de donde venga: hay cartas que los mueven sin mirar el Avance ni el Nivel.
+  W.colocarCompanero = function (S, p, r) {
+    if (!W.listaCompaneros(S).includes(p)) throw new Error('Ese Compañero ya no está en juego');
+    const de = W.donde(S, p), dentro = S.com.companeros.includes(p), n = W.PERSONAJES[p].n;
+    if (de === r) throw new Error(`${n} ya está ahí`);
+    if (de) W.restar(W.tropaEn(S, de, 'PL'), W.tropa({ pj: [p] }));
+    if (dentro) W.quitarCompanero(S, p);
+    if (S.pl.muertosPj) S.pl.muertosPj = S.pl.muertosPj.filter((q) => q !== p);
+    if (p === 'aragorn' || p === 'gandalfB') S.pl[p] = true;
+    W.ponerPersonajes(S, [p], r); W.cambio(S, 'tablero', 'comunidad');
+    W.anotar(S, `${n}${dentro ? ' deja la Comunidad y va' : de ? `: de ${N(de)}` : ' entra'} ${dentro || de ? W.aRegion(r) : `en ${N(r)}`}.`);
+  };
   W.moverLibre = function (S, b, de, a, t) {
     if (W.nU(t) && !W.puedePasar(S, a, b)) throw new Error('Hay un ejército enemigo en esa región');
     if (W.unidadesEn(S, a, b) + W.nU(t) > 10) throw new Error('No entran más de 10 unidades por región');
