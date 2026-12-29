@@ -9,11 +9,13 @@ FICHAS = [('corrupcion', 'aekscorruptiontoken', ARR), ('avance', 'progresscounte
           ('anillo0', 'aekselvenring2', ARR), ('anillo1', 'aekselvenringjpg', ARR), ('anillo2', 'aekselvenring3', ARR), ('anillo_s', 'aekselvenringjpg', ABA)]
 # _a: cara activa (celeste, o roja en la Sombra); _p: cara pasiva (gris). En el Norte y los Elfos vienen al revés.
 FICHAS += [(f'{n}_{"pa"[(c == ARR) != (n in ("norte", "elfos"))]}', a, c) for n, a in (('enanos', 'aeksdwarves'), ('norte', 'aeksthenorth'), ('elfos', 'aekselvesjpg'), ('rohan', 'aeksrohan'), ('gondor', 'aeksgondor'), ('sureste', 'southronsandeaster'), ('isengard', 'aeksisengard'), ('sauron', 'aekssauron')) for c in (ARR, ABA) if n not in ('sauron', 'isengard', 'sureste') or c == ARR]
+# El mod trae los escudos girados, y Rohan y el Norte distinto en cada cara. Los dejo todos como en el tablero, con lo de arriba en la esquina superior izquierda.
+GIRO = {'sureste_a': 90, 'enanos_a': 180, 'enanos_p': 180, 'norte_a': 90, 'norte_p': 270, 'rohan_a': 180}
 (R / 'marcas').mkdir(exist_ok=True); (R / 'personajes').mkdir(exist_ok=True)
 for n, a, c in FICHAS:
     f = [x for x in M.iterdir() if a in x.name.lower()]; assert len(f) == 1, (a, f)
     i = Image.open(f[0]).convert('RGB'); s = i.width / 400
-    i = i.crop([round(v * s) for v in c]).resize((288, 288), Image.LANCZOS); m = Image.new('L', i.size); ImageDraw.Draw(m).rounded_rectangle((1, 1, 286, 286), 26, fill=255); i.putalpha(m)
+    i = i.crop([round(v * s) for v in c]).rotate(GIRO.get(n, 0)).resize((288, 288), Image.LANCZOS); m = Image.new('L', i.size); ImageDraw.Draw(m).rounded_rectangle((1, 1, 286, 286), 26, fill=255); i.putalpha(m)
     i.resize((96, 96), Image.LANCZOS).save(R / 'marcas' / f'{n}.webp', quality=88)
 for j, k in enumerate('gimli trancos pippin legolas boromir merry aragorn gandalfB saruman brujo boca portadores gollum gandalf'.split()):
     for c in 'at': (R / 'personajes' / f'{k}_{c}.webp').write_bytes((P / f'{c}{j:02}.webp').read_bytes())

@@ -3,7 +3,7 @@
 App para jugar a La Guerra del Anillo (2.ª edición, juego básico) contra el bot Queller. Conoce el tablero: decide todo lo de la
 Sombra y vos solo cargás lo que pasa en la mesa. Es otra app que la v1 (`C:\dev\WotRapp`): no comparten partidas ni archivos.
 
-- **Publicación:** todavía no. El repo `wotrquellerwebapp` existe pero es privado y sin página.
+- **Publicación:** <https://gustavomicha.github.io/wotrquellerwebapp/>, desde la rama `main` del repo `wotrquellerwebapp`.
 - **Abrir en la red de casa:** `python tools/servir.py 8001`. En la PC, <http://localhost:8001>; en la tablet, la IP de la PC y `:8001`.
 - **Reglas:** `node --test tests/reglas.test.js`
 - **Partidas simuladas:** `sh tests/simular.sh 40` (5 grupos a la vez).
@@ -23,3 +23,4 @@ Las imágenes tienen derechos de autor de sus dueños.
 | `js/planes.js`, `js/ordenes.js`, `js/diagramas.js`, `js/motor.js` | Jugadas concretas y diagramas de Queller |
 | `js/cartas.js`, `js/batalla.js`, `js/turno.js` | Las 48 cartas de la Sombra, batallas y fases del turno |
 | `js/dibujo.js`, `js/app.js` | Pantallas |
+| `js/ayuda.js`, `js/glosario.js` | Sección «Reglas» y palabras que se explican al tocarlas |

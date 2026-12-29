@@ -188,6 +188,7 @@ self.ARCHIVOS = [
 "img/tablero.webp",
 "js/analisis.js",
 "js/app.js",
+"js/ayuda.js",
 "js/batalla.js",
 "js/cartas.js",
 "js/datos.js",
