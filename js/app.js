@@ -315,7 +315,8 @@
     $('app').innerHTML = `<main class="portada"><div class="arte" style="background-image:url(img/arte/${s ? 'rey_brujo' : 'gandalf'}.webp)"></div><div class="txt"><h1>${s ? 'La Sombra cubre la Tierra Media' : 'Los Pueblos Libres triunfan'}</h1><p style="font-size:1.35rem">En el turno ${S.turno}, ${e(S.ganador.motivo)}.</p><div class="lista">${b('nueva', 'Nueva partida', { c: 'p' })}${b('verFin', 'Ver el tablero')}${b('abrir', 'Registro', { v: 'registro' })}${b('deshacer', 'Deshacer')}</div></div></main>`;
   }
 
-  const vertical = matchMedia('(orientation: portrait)'), avisarGiro = () => { if (vertical.matches && $('mapa')) avisar('Se juega mejor en horizontal: girá la tablet.'); };
+  // Solo en tablets: en un celular la app se usa mejor en vertical.
+  const vertical = matchMedia('(orientation: portrait) and (min-width: 600px)'), avisarGiro = () => { if (vertical.matches && $('mapa')) avisar('Se juega mejor en horizontal: girá la tablet.'); };
   vertical.addEventListener('change', avisarGiro);
 
   // --- Mover y ampliar el mapa ---
